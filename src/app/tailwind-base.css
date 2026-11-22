@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #faf9f5;
+  --color-ink: #141413;
+  --color-ink-soft: #3d3d3a;
+  --color-text-muted: #5e5d59;
+  --color-text-secondary: #b0aea5;
+  --color-text-tertiary: #87867f;
+  --color-hairline: #d1cfc5;
+  --color-surface-secondary: #f0eee6;
+  --color-surface-secondary-hover: #e8e6dc;
+  --color-surface-warm: #e3dacc;
+  --color-surface-manilla: #ebdbbc;
+  --color-surface-kraft: #d4a27f;
+  --color-accent-clay: #d97757;
+  --color-accent-cactus: #bcd1ca;
+  --color-accent-sky: #6a9bcc;
+  --color-accent-olive: #788c5d;
+  --color-accent-fig: #c46686;
+  --color-inverse: #000000;
+  
+  --font-serif: "Georgia", "Cambria", "Times New Roman", Times, serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "Menlo", Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+:root {
+  --canvas: #faf9f5;
+  --ink: #141413;
+  --ink-soft: #3d3d3a;
+  --text-muted: #5e5d59;
+  --text-secondary: #b0aea5;
+  --hairline: #d1cfc5;
+  --surface-secondary: #f0eee6;
+  --surface-warm: #e3dacc;
+  --inverse: #000000;
+}
+
+body {
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Anthropic subtle paper dot grid */
+.architectural-dot-grid {
+  background-image: radial-gradient(rgba(20, 20, 19, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.architectural-dot-grid-dark {
+  background-image: radial-gradient(rgba(250, 249, 245, 0.12) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Surface step card without drop shadows (Anthropic design principle) */
+.anthropic-card {
+  background-color: #f0eee6;
+  border: 1px solid #e3dacc;
+}
+
+.anthropic-card-warm {
+  background-color: #e3dacc;
+  border: 1px solid #d1cfc5;
+}
+
+.anthropic-card-dark {
+  background-color: #141413;
+  border: 1px solid #3d3d3a;
+}
+
+/* Tabular figures for telemetry */
+.tabular-numbers {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom scrollbars matching ivory/slate */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #faf9f5;
+}
+::-webkit-scrollbar-thumb {
+  background: #d1cfc5;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #b0aea5;
+}
