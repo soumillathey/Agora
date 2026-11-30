@@ -5,9 +5,6 @@ import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 import { Truck } from "./Truck";
 import {
-  Play,
-  Pause,
-  RotateCcw,
   Cpu,
   Wifi,
   Eye,
@@ -51,10 +48,10 @@ export const WeighbridgeAnimation: React.FC = () => {
       if (prefersReducedMotion) {
         gsap.set("#truckContainer", { x: 230, y: 185 });
         gsap.set("#officialExportSlip", { opacity: 1, y: 0, scale: 1 });
-        gsap.set("#grossWeightVal", { textContent: "13,960 kg" });
-        gsap.set("#tareWeightVal", { textContent: "6,700 kg" });
-        gsap.set("#netWeightVal", { textContent: "7,260 kg" });
-        setDisplayedPlate("UP24AT4598");
+        gsap.set("#grossWeightVal", { textContent: "25,740 kg" });
+        gsap.set("#tareWeightVal", { textContent: "25,740 kg" });
+        gsap.set("#netWeightVal", { textContent: "0 kg" });
+        setDisplayedPlate("KA01EF9012");
         setHumanSafetyStatus("clear");
         gsap.set("#exitSignalGreenLight", { opacity: 1 });
         gsap.set("#exitSignalRedLight", { opacity: 0.15 });
@@ -100,7 +97,7 @@ export const WeighbridgeAnimation: React.FC = () => {
       gsap.set("#slipSyncedBadge", { opacity: 0 });
       gsap.set("#slipSyncSweep", { x: -220, opacity: 0 });
       gsap.set("#grossWeightVal", { textContent: "0 kg" });
-      gsap.set("#tareWeightVal", { textContent: "6,700 kg" });
+      gsap.set("#tareWeightVal", { textContent: "25,740 kg" });
       gsap.set("#netWeightVal", { textContent: "0 kg" });
       setDisplayedPlate("");
       setHumanSafetyStatus("scanning");
@@ -397,8 +394,8 @@ export const WeighbridgeAnimation: React.FC = () => {
       tl.to(
         weights,
         {
-          gross: 13960,
-          net: 7260,
+          gross: 25740,
+          net: 0,
           duration: 1.6,
           ease: "power2.out",
           onUpdate: () => {
@@ -411,10 +408,10 @@ export const WeighbridgeAnimation: React.FC = () => {
         10.9
       );
 
-      // Plate typewriter at easy reading pace: UP24AT4598
-      tl.call(() => setDisplayedPlate("UP24"), [], 11.0);
-      tl.call(() => setDisplayedPlate("UP24AT"), [], 11.3);
-      tl.call(() => setDisplayedPlate("UP24AT4598"), [], 11.6);
+      // Plate typewriter at easy reading pace: KA01EF9012
+      tl.call(() => setDisplayedPlate("KA01"), [], 11.0);
+      tl.call(() => setDisplayedPlate("KA01EF"), [], 11.3);
+      tl.call(() => setDisplayedPlate("KA01EF9012"), [], 11.6);
 
       // Slide in the 5 Images Attached thumbnail strip
       tl.fromTo(
@@ -545,7 +542,7 @@ export const WeighbridgeAnimation: React.FC = () => {
             </span>
             <span className="text-[#141413] font-bold tracking-wider">LANE 01 // UNMANNED WEIGHBRIDGE</span>
           </div>
-          <span className="text-[#5e5d59] hidden sm:inline">GLUVOK JANUS™ OS v4.9</span>
+          <span className="text-[#5e5d59] hidden sm:inline">GLUVOK EDGE v4.9</span>
         </div>
 
         <div className="flex items-center gap-4 text-[#5e5d59]">
@@ -556,7 +553,7 @@ export const WeighbridgeAnimation: React.FC = () => {
           <span className="text-[#b0aea5] hidden md:inline">/</span>
           <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-[6px] bg-[#faf9f5] text-[#141413] border border-[#d1cfc5] font-medium">
             <Wifi className="w-3.5 h-3.5 text-[#10b981]" aria-hidden="true" />
-            <span>JANUS CLOUD SYNCED</span>
+            <span>CLOUD SYNCED</span>
           </div>
         </div>
       </div>
@@ -1069,7 +1066,7 @@ export const WeighbridgeAnimation: React.FC = () => {
               {/* Pill badge above the plate */}
               <rect x="-18" y="-19" width="36" height="7.5" rx="2" fill="#0284C7" />
               <text x="0" y="-14" fill="#FFFFFF" fontSize="3.6" fontWeight="900" textAnchor="middle" fontFamily="monospace">
-                UP24AT4598
+                KA01EF9012
               </text>
             </g>
           </g>
@@ -1261,7 +1258,7 @@ export const WeighbridgeAnimation: React.FC = () => {
           {/* 6. TRUCK CONTAINER (Hand-Drawn Sketch Model)                */}
           {/* ========================================================== */}
           <g id="truckContainer">
-            <Truck plateNumber="UP24AT4598" />
+            <Truck plateNumber="KA01EF9012" />
           </g>
         </svg>
 
@@ -1278,53 +1275,21 @@ export const WeighbridgeAnimation: React.FC = () => {
       </div>
 
       {/* ============================================================== */}
-      {/* INTERACTIVE PLAYBACK & MASTER STAGE SCRUBBER CONTROLS          */}
+      {/* INTERACTIVE MASTER STAGE SCRUBBER CONTROLS                     */}
       {/* ============================================================== */}
       <div className="mt-4 pt-4 border-t border-[#e3dacc] flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
-        {/* Play/Pause & Reset */}
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={togglePlay}
-            aria-label={isPlaying ? "Pause weighbridge animation" : "Play weighbridge animation"}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] bg-[#141413] text-[#faf9f5] hover:opacity-90 transition-opacity cursor-pointer font-serif font-semibold focus-visible:ring-2 focus-visible:ring-[#141413]"
-          >
-            {isPlaying ? (
-              <>
-                <Pause className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>PAUSE</span>
-              </>
-            ) : (
-              <>
-                <Play className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>PLAY</span>
-              </>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={resetAnimation}
-            aria-label="Restart weighbridge animation from beginning"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] bg-[#faf9f5] text-[#141413] hover:bg-[#e8e6dc] border border-[#d1cfc5] font-serif transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-[#141413]"
-          >
-            <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>RESTART</span>
-          </button>
-        </div>
-
         {/* Stage Selector Pills */}
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Animation Stage Selector">
+        <div className="flex flex-wrap items-center gap-1.5 w-full justify-center sm:justify-start" role="group" aria-label="Animation Stage Selector">
           {stages.map((stg) => (
             <button
               type="button"
               key={stg.id}
               onClick={() => jumpToStage(stg.time, stg.id)}
               aria-current={activeStage === stg.id ? "step" : undefined}
-              className={`px-2.5 py-1 rounded-[6px] text-[11px] font-mono transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-[#141413] ${
+              className={`min-h-[38px] sm:min-h-[36px] px-3 py-1.5 rounded-[6px] text-xs font-mono transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-[#141413] focus-visible:outline-none flex items-center justify-center ${
                 activeStage === stg.id
                   ? "bg-[#141413] text-[#faf9f5] font-bold"
-                  : "bg-[#faf9f5] text-[#5e5d59] hover:text-[#141413] border border-[#d1cfc5]"
+                  : "bg-[#faf9f5] text-[#5e5d59] hover:text-[#141413] hover:bg-[#e8e6dc] border border-[#d1cfc5]"
               }`}
             >
               {stg.name}

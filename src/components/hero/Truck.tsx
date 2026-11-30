@@ -16,7 +16,7 @@ interface TruckProps {
  * - Rear commercial fleet plate marker
  * - Supports GSAP physics suspension pitch (cab tilt on braking)
  */
-export const Truck: React.FC<TruckProps> = ({ plateNumber = "UP24AT4598" }) => {
+export const Truck: React.FC<TruckProps> = ({ plateNumber = "KA01EF9012" }) => {
   return (
     <g id="truckVehicle" className="truck-sketch select-none">
       <defs>

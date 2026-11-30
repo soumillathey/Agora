@@ -194,7 +194,7 @@ export const WeightIndicator: React.FC<WeightIndicatorProps> = () => {
 
         <rect x="72" y="0" width="24" height="13" rx="2" fill="#ECFDF5" stroke="#A7F3D0" strokeWidth="0.8" />
         <text x="84" y="9" fill="#047857" fontSize="5.2" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">
-          JANUS
+          SYNC
         </text>
 
         <g transform="translate(108, 0)">
