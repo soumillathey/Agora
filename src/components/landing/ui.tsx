@@ -235,110 +235,58 @@ export function ButtonLink({
 /* ------------------------------------------------------------------ */
 
 /*
- * Sumi brush strokes. Each is a filled, tapered calligraphic shape: a loaded
- * press where the brush lands, thinning to a tail. Two SVG effects sell it:
- *  - rough edges (turbulence displacement), and
- *  - dry-brush bristle streaks that open up toward the tail (a mask made of
- *    horizontal noise, with a solid gradient over the loaded head).
+ * Brush stroke divider, drawn like the calligraphic 一 ("one"): an angled
+ * entry where the brush lands, a slim body, and a small press-and-lift at the
+ * end. Painted in matcha with softly rough edges and a faint dry-brush texture
+ * through the middle of the stroke only.
  */
-const SUMI_SHAPES = {
-  // long horizontal stroke, heavy start, fine tail
-  sweep:
-    "M10 36 C6 22 26 12 50 16 C130 22 250 15 370 19 C455 22 530 21 594 25 C540 30 455 33 365 35 C245 38 125 44 52 46 C28 48 12 45 10 36 Z",
-  // shorter, slightly arched stroke
-  arc: "M12 40 C8 27 30 18 56 20 C150 12 280 8 400 14 C480 18 545 26 592 34 C540 33 470 30 395 30 C280 30 160 38 60 46 C34 50 14 49 12 40 Z",
-  // fat rising stroke used behind the hero
-  rise: "M14 48 C8 30 34 16 66 18 C170 10 300 4 430 8 C500 10 560 14 596 18 C560 26 500 34 425 38 C300 46 170 52 70 56 C40 58 18 58 14 48 Z",
-} as const;
+const ICHI_STROKE =
+  "M14 13 C30 9 44 11 60 14 C120 17 190 15 250 13 C268 12 282 12 290 17 C294 21 290 27 280 27 C262 26 248 24 230 24 C170 24 110 26 60 25 C40 25 24 25 16 22 C10 20 9 15 14 13 Z";
 
-export function SumiStroke({
-  id,
-  shape = "sweep",
-  className,
-  flip = false,
-}: {
-  /** Unique per page: used to scope the SVG filter/mask ids. */
-  id: string;
-  shape?: keyof typeof SUMI_SHAPES;
-  className?: string;
-  flip?: boolean;
-}) {
-  const seed = id.length * 7 + (shape === "arc" ? 3 : shape === "rise" ? 11 : 0);
+export function SumiStroke({ id, className, flip = false }: { id: string; className?: string; flip?: boolean }) {
+  const seed = id.length * 7;
   return (
     <svg
       aria-hidden="true"
-      viewBox="0 0 600 64"
+      viewBox="0 0 304 40"
       preserveAspectRatio="none"
-      className={cn("text-[#1E1D1B]", flip && "-scale-x-100", className)}
+      className={cn("text-[#4A6741]", flip && "-scale-x-100", className)}
     >
       <defs>
-        <filter id={`${id}-rough`} x="-3%" y="-30%" width="106%" height="160%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed={seed} result="n" />
-          <feDisplacementMap in="SourceGraphic" in2="n" scale="7" />
+        <filter id={`${id}-rough`} x="-2%" y="-30%" width="104%" height="160%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed={seed} result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" />
         </filter>
         <filter id={`${id}-bristle`} x="0" y="0" width="100%" height="100%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.0025 0.32" numOctaves="2" seed={seed + 5} />
-          <feColorMatrix values="3.2 0 0 0 -1.15  3.2 0 0 0 -1.15  3.2 0 0 0 -1.15  0 0 0 0 1" />
-          <feComponentTransfer>
-            <feFuncR type="discrete" tableValues="0 1" />
-            <feFuncG type="discrete" tableValues="0 1" />
-            <feFuncB type="discrete" tableValues="0 1" />
-          </feComponentTransfer>
+          <feTurbulence type="fractalNoise" baseFrequency="0.004 0.45" numOctaves="2" seed={seed + 5} />
+          <feColorMatrix values="2.4 0 0 0 -0.55  2.4 0 0 0 -0.55  2.4 0 0 0 -0.55  0 0 0 0 1" />
         </filter>
+        {/* Solid ink at the entry and the end press; slightly dry through the body */}
         <linearGradient id={`${id}-load`} x1="0" x2="1" y1="0" y2="0">
           <stop offset="0" stopColor="#fff" stopOpacity="1" />
-          <stop offset="0.38" stopColor="#fff" stopOpacity="0.95" />
-          <stop offset="0.72" stopColor="#fff" stopOpacity="0.15" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+          <stop offset="0.25" stopColor="#fff" stopOpacity="0.9" />
+          <stop offset="0.55" stopColor="#fff" stopOpacity="0.35" />
+          <stop offset="0.82" stopColor="#fff" stopOpacity="0.85" />
+          <stop offset="1" stopColor="#fff" stopOpacity="1" />
         </linearGradient>
-        <mask id={`${id}-dry`} maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="64">
-          <rect width="600" height="64" fill="#fff" filter={`url(#${id}-bristle)`} />
-          <rect width="600" height="64" fill={`url(#${id}-load)`} />
+        <mask id={`${id}-dry`} maskUnits="userSpaceOnUse" x="0" y="0" width="304" height="40">
+          <rect width="304" height="40" fill="#fff" filter={`url(#${id}-bristle)`} />
+          <rect width="304" height="40" fill={`url(#${id}-load)`} />
         </mask>
       </defs>
       <g mask={`url(#${id}-dry)`}>
-        <path d={SUMI_SHAPES[shape]} fill="currentColor" filter={`url(#${id}-rough)`} />
+        <path d={ICHI_STROKE} fill="currentColor" filter={`url(#${id}-rough)`} />
       </g>
     </svg>
   );
 }
 
-/** A sumi stroke used as a pause between sections. */
-export function BrushDivider({
-  id,
-  shape = "sweep",
-  flip = false,
-  className,
-}: {
-  id: string;
-  shape?: keyof typeof SUMI_SHAPES;
-  flip?: boolean;
-  className?: string;
-}) {
+/** A matcha brush stroke used as a pause between sections. */
+export function BrushDivider({ id, flip = false, className }: { id: string; flip?: boolean; className?: string }) {
   return (
-    <div aria-hidden="true" className={cn("flex justify-center py-2", className)}>
-      <SumiStroke id={id} shape={shape} flip={flip} className="h-6 w-[min(520px,72%)] opacity-80 md:h-7" />
+    <div aria-hidden="true" className={cn("flex justify-center py-10 md:py-16", className)}>
+      <SumiStroke id={id} flip={flip} className="h-7 w-[min(340px,80%)] opacity-90 md:h-9 md:w-[460px]" />
     </div>
-  );
-}
-
-/** Vermilion hanko seal. `chars` should be 1–4 kanji; laid out in a 2-column seal grid. */
-export function Hanko({ chars, label, className }: { chars: string; label: string; className?: string }) {
-  return (
-    <span
-      role="img"
-      aria-label={label}
-      className={cn(
-        "inline-grid h-12 w-12 shrink-0 rotate-[-4deg] grid-cols-2 place-items-center rounded-[6px] border-[2.5px] border-[#B33A2B] p-0.5 font-[family-name:var(--font-mincho)] text-[15px] font-extrabold leading-none text-[#B33A2B] [writing-mode:vertical-rl]",
-        className,
-      )}
-    >
-      {chars.split("").map((c, i) => (
-        <span key={i} aria-hidden="true">
-          {c}
-        </span>
-      ))}
-    </span>
   );
 }
 

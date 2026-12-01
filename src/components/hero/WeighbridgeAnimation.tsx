@@ -300,12 +300,12 @@ export const WeighbridgeAnimation: React.FC = () => {
   return (
     <div
       ref={containerRef}
-      className="relative w-full rounded-[16px] border border-[#D9D5CA] bg-[#E5E2D8] overflow-hidden p-4 sm:p-6"
+      className="relative w-full rounded-[16px] border border-[#D9D5CA] bg-[#E5E2D8] overflow-hidden p-2 sm:p-6"
     >
       {/* ============================================================== */}
       {/* MAIN ARCHITECTURAL SKETCH STAGE (Ivory Canvas)                 */}
       {/* ============================================================== */}
-      <div className="relative w-full aspect-[16/8] min-h-[380px] sm:min-h-[440px] bg-[#F5F3EC] rounded-[12px] border border-[#CBC6B9] overflow-hidden select-none flex items-center justify-center">
+      <div className="relative w-full flex flex-col pb-12 sm:pb-0 sm:flex-row sm:items-center sm:justify-center sm:aspect-[16/8] sm:min-h-[440px] bg-[#F5F3EC] rounded-[12px] border border-[#CBC6B9] overflow-hidden select-none">
         {/* Subtle Architectural Paper Dot Grid */}
         <div className="absolute inset-0 architectural-dot-grid opacity-70 pointer-events-none" />
 
@@ -321,7 +321,7 @@ export const WeighbridgeAnimation: React.FC = () => {
         </div>
 
         {/* Safety Zone Status Pill (Top Right) */}
-        <div className="absolute top-3 right-3 z-10">
+        <div className="absolute top-3 right-3 z-10 hidden sm:block">
           {humanSafetyStatus === "detected" ? (
             <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-[#F5F3EC] border border-[#6f9152] text-[#6f9152] text-[10px] font-mono font-bold animate-pulse">
               <AlertTriangle className="w-3 h-3 text-[#6f9152]" aria-hidden="true" />
@@ -341,7 +341,7 @@ export const WeighbridgeAnimation: React.FC = () => {
         {/* ============================================================ */}
         <div
           id="officialExportSlip"
-          className="absolute top-4 sm:top-5 inset-x-0 mx-auto z-20 w-[92%] max-w-[440px] p-3.5 sm:p-4 rounded-[12px] bg-[#F5F3EC]/98 border border-[#1E1D1B]/20 pointer-events-none overflow-hidden"
+          className="relative mx-2 mt-2 sm:absolute sm:mx-auto sm:mt-0 sm:top-5 sm:inset-x-0 z-20 sm:w-[92%] max-w-[440px] p-3 sm:p-4 max-sm:!opacity-100 max-sm:!transform-none rounded-[12px] bg-[#F5F3EC]/98 border border-[#1E1D1B]/20 pointer-events-none overflow-hidden"
         >
           {/* Subtle Sync Checkmark Scan Sweep Effect */}
           <div
@@ -372,7 +372,7 @@ export const WeighbridgeAnimation: React.FC = () => {
           </div>
 
           {/* Live Weight Breakdown Format */}
-          <div className="grid grid-cols-4 gap-2.5 items-center py-0.5">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-2.5 gap-y-2 items-center py-0.5">
             {/* 1. Vehicle Plate */}
             <div className="flex flex-col min-w-0">
               <span className="text-[9px] font-mono text-[#6B6862] uppercase tracking-wider flex items-center gap-0.5">
@@ -411,7 +411,7 @@ export const WeighbridgeAnimation: React.FC = () => {
             </div>
 
             {/* 4. Net Weight */}
-            <div className="flex flex-col items-end justify-center min-w-0">
+            <div className="flex flex-col items-start sm:items-end justify-center min-w-0">
               <span className="text-[9px] font-mono text-[#1E1D1B] uppercase tracking-wider font-bold">
                 Net Weight
               </span>
@@ -424,15 +424,15 @@ export const WeighbridgeAnimation: React.FC = () => {
             </div>
           </div>
 
-          {/* Attached Scans Strip: 5 images attached */}
+          {/* Attached photos strip: any number of cameras */}
           <div
             id="slipAttachmentStrip"
-            className="mt-2.5 pt-2 border-t border-[#D9D5CA] flex items-center justify-between text-[10px] font-mono text-[#6B6862]"
+            className="mt-2.5 pt-2 border-t border-[#D9D5CA] max-sm:hidden flex items-center justify-between text-[10px] font-mono text-[#6B6862]"
           >
             <div className="flex items-center gap-1.5">
               <FileCheck2 className="w-3 h-3 text-[#1E1D1B]" aria-hidden="true" />
-              <span className="font-semibold text-[#1E1D1B]">5 images attached:</span>
-              <span className="text-[#8A867E] hidden sm:inline">(Front·Rear·Cab·Axle·Doc)</span>
+              <span className="font-semibold text-[#1E1D1B]">Photos attached:</span>
+              <span className="text-[#8A867E] hidden sm:inline">(from every camera)</span>
             </div>
 
             {/* 5 Miniature thumbnail previews */}
@@ -461,7 +461,7 @@ export const WeighbridgeAnimation: React.FC = () => {
         {/* ============================================================ */}
         <svg
           viewBox="0 0 920 400"
-          className="w-full h-full object-contain"
+          className="w-full h-auto sm:h-full object-contain"
           preserveAspectRatio="xMidYMid meet"
           role="img"
           aria-label="Animated weighbridge: an empty truck drives on from the left and its tare weight is recorded, leaves to be loaded, returns loaded from the right for its gross weight, and the net weight is calculated before it drives off."
@@ -1013,14 +1013,14 @@ export const WeighbridgeAnimation: React.FC = () => {
         {/* Shown while the empty truck is away being loaded */}
         <div
           id="loadingBadge"
-          className="absolute inset-x-0 top-1/2 z-20 mx-auto w-fit -mt-5 flex items-center gap-2 px-4 py-2 rounded-[10px] bg-[#F5F3EC] border border-[#CBC6B9] text-xs font-mono text-[#1E1D1B] pointer-events-none opacity-0"
+          className="absolute inset-x-0 top-1/2 z-20 mx-auto w-fit -mt-5 max-sm:top-auto max-sm:bottom-3 max-sm:mt-0 max-sm:left-3 max-sm:right-auto max-sm:mx-0 flex items-center gap-2 px-4 py-2 rounded-[10px] bg-[#F5F3EC] border border-[#CBC6B9] text-xs font-mono text-[#1E1D1B] pointer-events-none opacity-0"
         >
           <span className="relative flex h-2 w-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#F59E0B] opacity-75" />
             <span className="relative inline-flex rounded-full h-2 w-2 bg-[#F59E0B]" />
           </span>
           <span>
-            Loading at bay · returning for <strong>gross weight</strong>
+            Loading at bay<span className="hidden sm:inline"> · returning for <strong>gross weight</strong></span>
           </span>
         </div>
 

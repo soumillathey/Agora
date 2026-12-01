@@ -46,13 +46,8 @@ export function Hero() {
       <div className="relative mx-auto grid w-full max-w-[1400px] grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12 lg:px-8">
         {/* Copy column */}
         <div className="text-center lg:text-left">
-          <Reveal immediate className="mb-6 flex justify-center lg:justify-start">
-            <a href="#proof" className="rounded-[8px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A6741]">
-              <Badge tone="green">New: five photos on every slip</Badge>
-            </a>
-          </Reveal>
 
-          <h1 className="text-balance text-[38px] font-semibold leading-[1.08] tracking-tight text-[#1E1D1B] sm:text-6xl lg:text-[46px] xl:text-[54px]">
+          <h1 className="text-balance text-[34px] font-semibold leading-[1.12] tracking-tight text-[#1E1D1B] sm:text-6xl lg:text-[46px] xl:text-[54px]">
             <span className="block">
               {words.map((w, idx) => (
                 <React.Fragment key={w}>
@@ -76,13 +71,13 @@ export function Hero() {
           </h1>
 
           <Reveal immediate delay={0.55}>
-            <p className="mx-auto mt-6 max-w-[560px] text-lg leading-relaxed text-[#6B6862] text-pretty lg:mx-0">
+            <p className="mx-auto mt-8 max-w-[560px] text-lg leading-[1.75] text-[#6B6862] text-pretty md:mt-10 lg:mx-0">
               Mesto runs your weighbridge without an operator. Dual-angle ANPR reads the plate, load cells settle in under a
               second, and every slip lands in your ERP with photo proof.
             </p>
           </Reveal>
 
-          <Reveal immediate delay={0.7} className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
+          <Reveal immediate delay={0.7} className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center md:mt-12 lg:justify-start">
             <ButtonLink href="#contact" size="lg">
               Book a Demo <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </ButtonLink>
@@ -91,15 +86,15 @@ export function Hero() {
             </ButtonLink>
           </Reveal>
 
-          <Reveal immediate delay={0.8} className="mt-4 flex items-center justify-center gap-2 text-sm text-[#8A867E] lg:justify-start">
+          <Reveal immediate delay={0.8} className="mt-6 flex items-center justify-center gap-2 text-sm text-[#8A867E] md:mt-8 lg:justify-start">
             <CheckCircle2 className="h-4 w-4 text-[#4A6741]" aria-hidden="true" />
-            Retrofits existing load cells in 48 hours
+            Retrofits existing load cells in 4 hours
           </Reveal>
         </div>
 
         {/* Product stage */}
         <Reveal immediate delay={0.4} className="min-w-0">
-          <CardShell padding="sm" rounded="md">
+          <CardShell padding="sm" rounded="md" className="max-sm:p-1.5">
             <WeighbridgeAnimation />
           </CardShell>
         </Reveal>
@@ -122,7 +117,7 @@ const BEFORE = [
 const AFTER = [
   { t: "ANPR reads front and rear plates", s: "Matched to the PO automatically" },
   { t: "About 10 seconds per truck", s: "Boom barrier opens on a stable reading" },
-  { t: "Slip with 5 synced photos", s: "Plate, driver, cargo and display" },
+  { t: "Slip with every camera photo attached", s: "As many cameras and angles as your site runs" },
   { t: "Pushed to ERP instantly", s: "Signed with a SHA-256 hash" },
 ];
 
@@ -193,13 +188,13 @@ function CompareCard({
 export function AuditProof() {
   return (
     <Section id="proof" label="Audit proof">
-      <SectionHeading>Every kilogram backed by five photos</SectionHeading>
+      <SectionHeading>Every kilogram backed by photo proof</SectionHeading>
       <SectionSubtitle>
         Open a real weighment. Flip through the synced camera frames, check axle placement and verify the ledger hash.
       </SectionSubtitle>
       <Reveal className="mt-10">
-        <CardShell>
-          <Card rounded="lg" className="p-4 sm:p-6">
+        <CardShell className="max-sm:border-0 max-sm:bg-transparent max-sm:p-0">
+          <Card rounded="lg" className="p-0 max-sm:border-0 max-sm:bg-transparent sm:p-6">
             <AuditSlipViewer />
           </Card>
         </CardShell>
@@ -209,13 +204,13 @@ export function AuditProof() {
 }
 
 /* ================================================================== */
-/* Get started in 48 hours                                             */
+/* Get started in 4 hours                                              */
 /* ================================================================== */
 
 export function GetStarted() {
   return (
     <Section label="Deployment steps">
-      <SectionHeading>Live on your weighbridge in 48 hours</SectionHeading>
+      <SectionHeading>Live on your weighbridge in 4 hours</SectionHeading>
       <SectionSubtitle>A non-intrusive retrofit. Your existing platform, load cells and indicator stay in place.</SectionSubtitle>
 
       <CardShell className="mt-10 grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-5">
@@ -248,7 +243,7 @@ export function GetStarted() {
             <div className="flex max-w-[300px] flex-wrap justify-center gap-2">
               <Badge tone="green" icon={<ScanLine className="h-3 w-3" />}>Plate read</Badge>
               <Badge tone="blue" icon={<Zap className="h-3 w-3" />}>Load stable</Badge>
-              <Badge tone="amber" icon={<Camera className="h-3 w-3" />}>5 frames</Badge>
+              <Badge tone="amber" icon={<Camera className="h-3 w-3" />}>Photos</Badge>
               <Badge tone="purple" icon={<KeyRound className="h-3 w-3" />}>Hash signed</Badge>
               <Badge tone="cyan" icon={<CloudUpload className="h-3 w-3" />}>ERP synced</Badge>
               <Badge tone="red" icon={<ShieldCheck className="h-3 w-3" />}>Fraud flag</Badge>
@@ -401,7 +396,7 @@ function IconChip({ icon: Icon }: { icon: React.ComponentType<{ className?: stri
 const FAQS = [
   {
     q: "Do we need to replace our existing weighbridge?",
-    a: "No. Mesto retrofits your current platform, load cells and indicator. We add cameras, an edge gateway and a barrier, usually in two days with the bridge back in service between steps.",
+    a: "No. Mesto retrofits your current platform, load cells and indicator. We add cameras, an edge gateway and a barrier, usually in about four hours, with the bridge back in service the same day.",
   },
   {
     q: "Which load cells and indicators are supported?",
@@ -417,7 +412,7 @@ const FAQS = [
   },
   {
     q: "How does Mesto stop weighment fraud?",
-    a: "Every slip is tied to five synced photos and the plate read from both ends of the truck. Axle position is checked against the deck, and each record is hashed so it can't be edited after the fact.",
+    a: "Every slip is tied to synced photos from every camera on the bridge, however many you install, plus the plate read from both ends of the truck. Axle position is checked against the deck, and each record is hashed so it can't be edited after the fact.",
   },
   {
     q: "Is there a software licence fee?",
@@ -466,10 +461,6 @@ export function Footer() {
           <MestoLogo className="h-6 w-auto" wordmarkClassName="text-xl text-[#1E1D1B]" />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-[#6B6862]">
             Unmanned weighbridge automation. Edge computing, dual ANPR and cloud telemetry for industrial sites.
-          </p>
-          <p className="mt-5 inline-flex items-center gap-2 text-xs text-[#8A867E]">
-            <span className="h-2 w-2 rounded-full bg-[#4A6741]" aria-hidden="true" />
-            All systems operational
           </p>
         </div>
         {cols.map((c) => (

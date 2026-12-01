@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { Download, Maximize2, X } from "lucide-react";
-import { Hanko, Kanji } from "@/components/landing/ui";
 
 export const AuditSlipViewer: React.FC = () => {
   const [selectedPhoto, setSelectedPhoto] = useState<{
@@ -84,7 +83,7 @@ export const AuditSlipViewer: React.FC = () => {
       </div>
 
       {/* Interactive Receipt */}
-        <div className="w-full max-w-4xl mx-auto rounded-[16px] border border-[#CBC6B9] bg-[#F5F3EC] p-6 sm:p-10 shadow-sm text-[#1E1D1B]">
+        <div className="w-full max-w-4xl mx-auto rounded-[16px] border border-[#CBC6B9] bg-[#F5F3EC] p-4 sm:p-10 shadow-sm text-[#1E1D1B]">
           {/* Header */}
           <div className="flex flex-wrap items-start justify-between gap-6 pb-6 border-b border-[#DDD9CE]">
             {/* Logo & Company */}
@@ -125,13 +124,12 @@ export const AuditSlipViewer: React.FC = () => {
                 Recorded: Nov 26, 2026, 10:05 PM
               </span>
             </div>
-            <Hanko chars="検定" label="Verified seal" className="hidden sm:inline-grid" />
           </div>
 
           {/* Row 1: Vehicle & Scale Timestamps Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 my-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5 my-5 sm:my-6">
             {/* Vehicle No */}
-            <div className="rounded-[12px] border border-[#DDD9CE] bg-[#F0EDE5] p-4 flex flex-col justify-between">
+            <div className="col-span-2 sm:col-span-1 rounded-[12px] border border-[#DDD9CE] bg-[#F0EDE5] p-3 sm:p-4 flex flex-col justify-between">
               <span className="font-mono text-xs text-[#6B6862] block mb-1">
                 Vehicle No.
               </span>
@@ -144,12 +142,12 @@ export const AuditSlipViewer: React.FC = () => {
             </div>
 
             {/* Scale In */}
-            <div className="rounded-[12px] border border-[#DDD9CE] bg-[#F0EDE5] p-4 flex flex-col justify-between">
+            <div className="rounded-[12px] border border-[#DDD9CE] bg-[#F0EDE5] p-3 sm:p-4 flex flex-col justify-between">
               <div className="flex items-center gap-1.5 mb-1 font-mono text-xs text-[#6B6862]">
                 <span className="w-2 h-2 rounded-full bg-[#5E7F4A]" aria-hidden="true" />
                 <span>Scale In</span>
               </div>
-              <span className="font-sans font-bold text-base sm:text-lg text-[#1E1D1B]">
+              <span className="font-sans font-bold text-sm sm:text-lg text-[#1E1D1B]">
                 Nov 26, 2026, 9:25 PM
               </span>
               <span className="font-mono text-[11px] text-[#8A867E] mt-1 block">
@@ -158,12 +156,12 @@ export const AuditSlipViewer: React.FC = () => {
             </div>
 
             {/* Scale Out */}
-            <div className="rounded-[12px] border border-[#DDD9CE] bg-[#F0EDE5] p-4 flex flex-col justify-between">
+            <div className="rounded-[12px] border border-[#DDD9CE] bg-[#F0EDE5] p-3 sm:p-4 flex flex-col justify-between">
               <div className="flex items-center gap-1.5 mb-1 font-mono text-xs text-[#6B6862]">
                 <span className="w-2 h-2 rounded-full bg-[#B33A2B]" aria-hidden="true" />
                 <span>Scale Out</span>
               </div>
-              <span className="font-sans font-bold text-base sm:text-lg text-[#1E1D1B]">
+              <span className="font-sans font-bold text-sm sm:text-lg text-[#1E1D1B]">
                 Nov 26, 2026, 10:10 PM
               </span>
               <span className="font-mono text-[11px] text-[#8A867E] mt-1 block">
@@ -173,15 +171,14 @@ export const AuditSlipViewer: React.FC = () => {
           </div>
 
           {/* Row 2: Weight Metrics Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-8">
+          <div className="grid grid-cols-3 gap-2 sm:gap-3.5 mb-6 sm:mb-8">
             {/* Gross Weight */}
-            <div className="rounded-[12px] border border-[#DDD9CE] bg-[#F0EDE5] p-4 flex flex-col justify-between">
-              <span className="font-mono text-xs text-[#6B6862] mb-1 flex items-baseline justify-between gap-2">
+            <div className="rounded-[12px] border border-[#DDD9CE] bg-[#F0EDE5] p-3 sm:p-4 flex flex-col justify-between">
+              <span className="font-mono text-xs text-[#6B6862] mb-1 block">
                 <span>Gross Weight</span>
-                <Kanji gloss="sōjūryō, gross weight" className="text-sm text-[#1E1D1B]/70">総重量</Kanji>
               </span>
               <div className="flex items-baseline gap-1.5">
-                <span className="font-sans font-bold text-2xl sm:text-3xl text-[#1E1D1B] tabular-numbers">
+                <span className="font-sans font-bold text-lg sm:text-3xl text-[#1E1D1B] tabular-numbers">
                   6,750
                 </span>
                 <span className="font-mono text-xs text-[#6B6862]">kg</span>
@@ -192,13 +189,12 @@ export const AuditSlipViewer: React.FC = () => {
             </div>
 
             {/* Tare Weight */}
-            <div className="rounded-[12px] border border-[#DDD9CE] bg-[#F0EDE5] p-4 flex flex-col justify-between">
-              <span className="font-mono text-xs text-[#6B6862] mb-1 flex items-baseline justify-between gap-2">
+            <div className="rounded-[12px] border border-[#DDD9CE] bg-[#F0EDE5] p-3 sm:p-4 flex flex-col justify-between">
+              <span className="font-mono text-xs text-[#6B6862] mb-1 block">
                 <span>Tare Weight</span>
-                <Kanji gloss="fūtai, tare" className="text-sm text-[#1E1D1B]/70">風袋</Kanji>
               </span>
               <div className="flex items-baseline gap-1.5">
-                <span className="font-sans font-bold text-2xl sm:text-3xl text-[#1E1D1B] tabular-numbers">
+                <span className="font-sans font-bold text-lg sm:text-3xl text-[#1E1D1B] tabular-numbers">
                   3,550
                 </span>
                 <span className="font-mono text-xs text-[#6B6862]">kg</span>
@@ -209,13 +205,12 @@ export const AuditSlipViewer: React.FC = () => {
             </div>
 
             {/* Net Weight */}
-            <div className="rounded-[12px] border border-[#DDD9CE] bg-[#F0EDE5] p-4 flex flex-col justify-between">
-              <span className="font-mono text-xs text-[#6B6862] mb-1 flex items-baseline justify-between gap-2">
-                <span>Net Weight (Gross - Tare)</span>
-                <Kanji gloss="shōmi, net" className="text-sm text-[#1E1D1B]/70">正味</Kanji>
+            <div className="rounded-[12px] border border-[#DDD9CE] bg-[#F0EDE5] p-3 sm:p-4 flex flex-col justify-between">
+              <span className="font-mono text-xs text-[#6B6862] mb-1 block">
+                <span>Net Weight<span className="hidden sm:inline"> (Gross - Tare)</span></span>
               </span>
               <div className="flex items-center gap-2">
-                <span className="font-sans font-bold text-2xl sm:text-3xl text-[#1E1D1B] tabular-numbers">
+                <span className="font-sans font-bold text-lg sm:text-3xl text-[#1E1D1B] tabular-numbers">
                   3,200
                 </span>
                 <span className="font-mono text-xs text-[#6B6862]">kg</span>
@@ -232,7 +227,7 @@ export const AuditSlipViewer: React.FC = () => {
               <h4 className="font-sans font-bold text-sm text-[#3A3834] tracking-wide">
                 Transit Evidence (4)
               </h4>
-              <span className="font-mono text-[11px] text-[#6B6862]">
+              <span className="hidden sm:inline font-mono text-[11px] text-[#6B6862]">
                 Click photo to expand high-resolution view
               </span>
             </div>

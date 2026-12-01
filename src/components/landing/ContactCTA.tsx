@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { Check, Loader2 } from "lucide-react";
-import { Container, Hanko } from "./ui";
+import { Container } from "./ui";
 
 /** Closing banner with the pilot-request form. */
 export function ContactCTA() {
@@ -26,11 +26,10 @@ export function ContactCTA() {
             aria-hidden="true"
             className="seigaiha pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,transparent_25%,black_80%)]"
           />
-          <Hanko chars="計量" label="Mesto weighing seal" className="absolute right-5 top-5 md:right-8 md:top-8" />
           <div className="relative">
             <h2 className="mx-auto max-w-2xl text-[28px] font-semibold leading-[1.15] tracking-tight text-[#1E1D1B] text-balance md:text-[42px]">
               Run your weighbridge without an operator.
-              <br className="hidden sm:block" /> Start with a 48-hour pilot.
+              <br className="hidden sm:block" /> Start with a 4-hour pilot.
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-base text-[#5A5751] md:text-lg">
               Tell us where your site is. We&apos;ll come back within 24 hours with a pilot plan and calibration specs.
@@ -92,7 +91,7 @@ export function ContactCTA() {
             <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-[#5A5751]">
               <span>✓ OIML R76 legal metrology</span>
               <span>✓ No software licence fee</span>
-              <span>✓ 2-day retrofit</span>
+              <span>✓ 4-hour retrofit</span>
             </div>
           </div>
         </div>

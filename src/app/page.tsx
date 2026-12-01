@@ -17,13 +17,13 @@ export default function Home() {
       <Header />
       <main id="main-content" className="flex flex-col text-[#1E1D1B]">
         <Hero />
-        <BrushDivider id="sumi-after-hero" shape="sweep" />
+        <BrushDivider id="sumi-after-hero" />
         <BeforeAfter />
         <AuditProof />
-        <BrushDivider id="sumi-after-proof" shape="arc" flip />
+        <BrushDivider id="sumi-after-proof" />
         <GetStarted />
         <Features />
-        <BrushDivider id="sumi-before-cta" shape="sweep" flip />
+        <BrushDivider id="sumi-before-cta" />
         <ContactCTA />
         <FAQ />
       </main>
