@@ -5,10 +5,7 @@ import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 import { Truck } from "./Truck";
 import {
-  Cpu,
-  Wifi,
   Eye,
-  Layers,
   AlertTriangle,
   Camera,
   FileCheck2,
@@ -19,559 +16,295 @@ import {
 export const WeighbridgeAnimation: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
-  const [activeStage, setActiveStage] = useState<number>(1);
   const [displayedPlate, setDisplayedPlate] = useState<string>("");
   const [humanSafetyStatus, setHumanSafetyStatus] = useState<"scanning" | "detected" | "clear">("scanning");
 
-  const stages = [
-    { id: 1, name: "1. Arrival & Load Cells", time: 0 },
-    { id: 2, name: "2. AI Human Detection", time: 3.2 },
-    { id: 3, name: "3. ANPR & Dual Capture", time: 7.0 },
-    { id: 4, name: "4. Official Slip Build", time: 10.6 },
-    { id: 5, name: "5. Sync & Clearance", time: 15.6 },
-  ];
+  // Record #89 from the site export: empty in (tare) → loaded out (gross) → net
+  const PLATE = "DL1LAV0581";
+  const TARE_KG = 3550;
+  const GROSS_KG = 6750;
+  const NET_KG = GROSS_KG - TARE_KG;
+  const kg = (n: number) => `${Math.round(n).toLocaleString("en-US")} kg`;
+
+  // Story beats: 0 empty arrival · 3.0 tare · 7.6 out to loading · 10.8 loaded return & safety · 17.2 gross & net · 23.2 sync & exit
 
   useGSAP(
     () => {
       const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const $ = (sel: string) => containerRef.current?.querySelector(sel);
+      const setText = (sel: string, text: string) => {
+        const el = $(sel);
+        if (el) el.textContent = text;
+      };
 
-      // 18.5-Second Story-Driven Master Timeline with relaxed, comfortable reading speeds
       const tl = gsap.timeline({
         repeat: -1,
-        repeatDelay: 1.5,
+        repeatDelay: 1.2,
         defaults: { ease: "power2.inOut" },
       });
-
       timelineRef.current = tl;
 
       if (prefersReducedMotion) {
         gsap.set("#truckContainer", { x: 230, y: 185 });
+        gsap.set("#truckLoad", { opacity: 1 });
         gsap.set("#officialExportSlip", { opacity: 1, y: 0, scale: 1 });
-        gsap.set("#grossWeightVal", { textContent: "25,740 kg" });
-        gsap.set("#tareWeightVal", { textContent: "25,740 kg" });
-        gsap.set("#netWeightVal", { textContent: "0 kg" });
-        setDisplayedPlate("KA01EF9012");
+        gsap.set("#loadingBadge", { opacity: 0 });
+        setText("#tareWeightVal", kg(TARE_KG));
+        setText("#grossWeightVal", kg(GROSS_KG));
+        setText("#netWeightVal", kg(NET_KG));
+        setDisplayedPlate(PLATE);
         setHumanSafetyStatus("clear");
         gsap.set("#exitSignalGreenLight", { opacity: 1 });
         gsap.set("#exitSignalRedLight", { opacity: 0.15 });
         return;
       }
 
-      // ==============================================================
-      // INITIAL SYSTEM STATES
-      // ==============================================================
+      // ---------------------------------------------------------------
+      // Reusable beats
+      // ---------------------------------------------------------------
+      /**
+       * Truck drives forward onto the deck and brakes. Empty pass comes in from
+       * the left; the loaded pass comes back from the loading bay on the right,
+       * mirrored (#truckFlip) so it drives in nose-first facing left.
+       * Wheel spin and braking pitch are in the truck's own (mirrored) space,
+       * so they stay the same in both directions.
+       */
+      const driveIn = (t: number, loaded: boolean, fromRight = false) => {
+        if (fromRight) tl.set("#truckContainer", { x: 960, y: 185 }, t);
+        tl.to("#truckContainer", { x: 230, duration: fromRight ? 3.0 : 2.5, ease: "power2.out" }, t);
+        tl.to(".truck-wheel", { rotation: "+=850", duration: fromRight ? 3.0 : 2.5, ease: "power2.out" }, t);
+        const cells = fromRight ? [4, 3, 2, 1] : [1, 2, 3, 4];
+        [0.8, 1.3, 1.8, 2.2].forEach((dt, i) => {
+          const n = cells[i];
+          tl.call(() => {
+            gsap.fromTo(`#lcRipple${n}`, { scale: 0.5, opacity: 0.85 }, { scale: 2.2, opacity: 0, duration: 0.45 });
+            gsap.to(`#lcDot${n}`, { fill: "#0284C7", duration: 0.2 });
+          }, [], t + dt + (fromRight ? 0.4 : 0));
+        });
+        const b = t + (fromRight ? 2.8 : 2.3);
+        const pitch = 1.6;
+        const dip = loaded ? 3.4 : 2.0;
+        tl.to("#truckSuspensionGroup", { rotation: pitch, y: dip, duration: 0.2, ease: "power2.in" }, b);
+        tl.to("#truckSuspensionGroup", { rotation: -pitch * 0.4, y: loaded ? 0.6 : -0.8, duration: 0.25, ease: "sine.inOut" }, b + 0.2);
+        tl.to("#truckSuspensionGroup", { rotation: 0, y: loaded ? 1.2 : 0, duration: 0.35, ease: "sine.out" }, b + 0.45);
+        const signalRed = fromRight ? "#exitSignalRedLight" : "#entrySignalRedLight";
+        const signalGreen = fromRight ? "#exitSignalGreenLight" : "#entrySignalGreenLight";
+        tl.to(signalGreen, { opacity: 0.15, duration: 0.15 }, b + 0.5);
+        tl.to(signalRed, { opacity: 1, duration: 0.15 }, b + 0.5);
+        tl.to(".loadcell-glow-dot", { fill: "#10B981", duration: 0.35, stagger: 0.04 }, b + 0.6);
+      };
+
+      /** Signal goes green and the truck drives off forward (right, or left when mirrored). */
+      const driveOut = (t: number, toLeft = false) => {
+        const red = toLeft ? "#entrySignalRedLight" : "#exitSignalRedLight";
+        const green = toLeft ? "#entrySignalGreenLight" : "#exitSignalGreenLight";
+        tl.to(red, { opacity: 0.15, duration: 0.25 }, t);
+        tl.to(green, { opacity: 1, duration: 0.25 }, t);
+        tl.to("#truckSuspensionGroup", { rotation: -0.7, y: "+=1", duration: 0.45, ease: "power1.in" }, t + 0.2);
+        tl.to("#truckContainer", { x: toLeft ? -360 : 960, duration: 2.0, ease: "power2.in" }, t + 0.2);
+        tl.to(".truck-wheel", { rotation: "+=820", duration: 2.0, ease: "power2.in" }, t + 0.2);
+      };
+
+      /** Lights, load cells and truck position back to the "waiting at entry" state. */
+      const resetLane = (t: number) => {
+        tl.to(["#exitSignalGreenLight", "#entrySignalRedLight"], { opacity: 0.15, duration: 0.2 }, t);
+        tl.to(["#exitSignalRedLight", "#entrySignalGreenLight"], { opacity: 1, duration: 0.2 }, t);
+        tl.to(".loadcell-glow-dot", { fill: "#A1A1AA", duration: 0.25 }, t);
+        tl.set("#truckContainer", { x: -360, y: 185 }, t + 0.3);
+        tl.set(["#truckFlip", "#truckFrontPlate"], { scaleX: 1 }, t + 0.3);
+        tl.set("#truckSuspensionGroup", { rotation: 0, y: 0 }, t + 0.3);
+      };
+
+      /**
+       * Plate lock and synced front/rear shutter flash. When the truck faces
+       * left (loaded pass) its front plate sits at the left end of the deck,
+       * so the reticle and photo origins move there and the right-gantry laser
+       * sweep is skipped.
+       */
+      const anprCapture = (t: number, withThumbnails: boolean, facingLeft = false) => {
+        const plate = facingLeft ? { x: 255.5, y: 320.5 } : { x: 535.5, y: 320.5 };
+        tl.set("#anprSnapReticle", { x: plate.x, y: plate.y, scale: 1.3 }, t);
+        if (!facingLeft) {
+          tl.to("#anprLaserSweepContainer", { opacity: 1, duration: 0.2 }, t);
+          tl.fromTo(
+            "#anprLaserSweepContainer",
+            { rotation: -4.0 },
+            { rotation: 4.0, duration: 0.9, ease: "power1.inOut", transformOrigin: "0px 0px" },
+            t + 0.1
+          );
+          tl.to("#anprLaserSweepContainer", { opacity: 0, duration: 0.25 }, t + 1.1);
+        }
+        tl.to("#anprSnapReticle", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2.4)" }, t + 0.7);
+        tl.to("#anprSnapReticle", { opacity: 0.45, duration: 0.15, yoyo: true, repeat: 2 }, t + 1.0);
+        tl.to(["#frontShutterFlash", "#rearShutterFlash"], { opacity: 0.9, duration: 0.1, ease: "power1.in" }, t + 1.25);
+        tl.to(["#frontShutterFlash", "#rearShutterFlash"], { opacity: 0, duration: 0.2, ease: "power2.out" }, t + 1.35);
+        tl.to("#edgeHubActivityLed", { fill: "#10B981", duration: 0.1, repeat: 6, yoyo: true }, t + 1.4);
+        if (withThumbnails) {
+          tl.set(".flying-thumbnail-frame", { opacity: 1, scale: 0.85 }, t + 1.4);
+          const rear = facingLeft ? { x: 544, y: 316 } : { x: 244, y: 316 };
+          const cabin = facingLeft ? { x: 311, y: 260 } : { x: 475, y: 260 };
+          tl.fromTo("#thumbFront", { x: plate.x, y: plate.y }, { x: 148, y: 295, duration: 0.8 }, t + 1.4);
+          tl.fromTo("#thumbRear", rear, { x: 148, y: 295, duration: 0.7, ease: "power1.inOut" }, t + 1.45);
+          tl.fromTo("#thumbCabin", cabin, { x: 148, y: 295, duration: 0.75 }, t + 1.5);
+          tl.to(".flying-thumbnail-frame", { opacity: 0, scale: 0, duration: 0.15 }, t + 2.3);
+        }
+      };
+
+      /** Animated weight readout that counts up into a slip field. */
+      const countUp = (t: number, sel: string, to: number, duration = 1.3) => {
+        const v = { n: 0 };
+        tl.to(v, { n: to, duration, ease: "power2.out", onUpdate: () => setText(sel, kg(v.n)) }, t);
+      };
+
+      const showSlip = (t: number) =>
+        tl.to("#officialExportSlip", { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: "power3.out" }, t);
+      const hideSlip = (t: number) =>
+        tl.to("#officialExportSlip", { opacity: 0, y: -14, scale: 0.96, duration: 0.45, ease: "power2.in" }, t);
+
+      // ---------------------------------------------------------------
+      // Initial state: empty truck waiting off-screen left
+      // ---------------------------------------------------------------
       gsap.set("#truckContainer", { x: -360, y: 185 });
+      // Mirror axis at the truck's middle (local x ≈ 165.5) so the flipped truck keeps the same footprint
+      gsap.set("#truckFlip", { scaleX: 1, svgOrigin: "165.5 0" });
+      gsap.set("#truckFrontPlate", { scaleX: 1, transformOrigin: "50% 50%" }); // counter-flipped so the plate stays readable
+      gsap.set("#truckLoad", { opacity: 0, y: -10 });
       gsap.set("#truckSuspensionGroup", { rotation: 0, y: 0, transformOrigin: "248px 144px" });
       gsap.set(".truck-wheel", { rotation: 0, transformOrigin: "center center" });
-
-      // Signal lights
       gsap.set("#entrySignalGreenLight", { opacity: 1 });
       gsap.set("#entrySignalRedLight", { opacity: 0.15 });
       gsap.set("#exitSignalRedLight", { opacity: 1 });
       gsap.set("#exitSignalGreenLight", { opacity: 0.15 });
-
-      // Load Cells & Pressure Ripples
       gsap.set(".lc-pressure-ripple", { scale: 0.5, opacity: 0, transformOrigin: "center center" });
       gsap.set(".lc-pulse-bar", { scaleY: 0, transformOrigin: "bottom center" });
       gsap.set(".loadcell-glow-dot", { fill: "#A1A1AA" });
-
-      // Perimeter Radar Grid & Human Silhouette
       gsap.set("#perimeterRadarGrid", { opacity: 0, stroke: "#0284C7" });
       gsap.set("#humanFigure", { x: 0, opacity: 0 });
       gsap.set("#humanBoundingBox", { opacity: 0, scale: 1.25, transformOrigin: "center center" });
       gsap.set("#safetyClearBadge", { opacity: 0, scale: 0.8 });
-
-      // Dual Cameras & Synchronized Shutter Flashes
-      gsap.set("#frontShutterFlash", { opacity: 0, scale: 0.95 });
-      gsap.set("#rearShutterFlash", { opacity: 0, scale: 0.95 });
+      gsap.set(["#frontShutterFlash", "#rearShutterFlash"], { opacity: 0, scale: 0.95 });
       gsap.set("#anprLaserSweepContainer", { opacity: 0, rotation: -3.5, transformOrigin: "0px 0px" });
       gsap.set("#anprSnapReticle", { opacity: 0, scale: 1.3, transformOrigin: "center center" });
-
-      // Flying Thumbnails
       gsap.set(".flying-thumbnail-frame", { opacity: 0, scale: 0 });
       gsap.set("#edgeHubActivityLed", { fill: "#A1A1AA" });
-
-      // Official Export Slip Card
       gsap.set("#officialExportSlip", { opacity: 0, y: 20, scale: 0.94, transformOrigin: "center center" });
       gsap.set("#slipSyncedBadge", { opacity: 0 });
       gsap.set("#slipSyncSweep", { x: -220, opacity: 0 });
-      gsap.set("#grossWeightVal", { textContent: "0 kg" });
-      gsap.set("#tareWeightVal", { textContent: "25,740 kg" });
-      gsap.set("#netWeightVal", { textContent: "0 kg" });
+      gsap.set("#slipAttachmentStrip", { opacity: 0 });
+      gsap.set("#loadingBadge", { opacity: 0, y: 6 });
+      setText("#tareWeightVal", "—");
+      setText("#grossWeightVal", "—");
+      setText("#netWeightVal", "—");
       setDisplayedPlate("");
       setHumanSafetyStatus("scanning");
 
-      // ==============================================================
-      // PHASE 1: ARRIVAL & LOAD CELLS (0.0s – 3.2s)
-      // ==============================================================
+      // ===============================================================
+      // 1. EMPTY ARRIVAL (0 – 3.0s): empty truck rolls in from the left
+      // ===============================================================
       tl.call(() => {
-        setActiveStage(1);
         setHumanSafetyStatus("scanning");
+        setDisplayedPlate("");
+        setText("#tareWeightVal", "—");
+        setText("#grossWeightVal", "—");
+        setText("#netWeightVal", "—");
       }, [], 0);
+      tl.set("#truckLoad", { opacity: 0, y: -10 }, 0);
+      tl.set(["#truckFlip", "#truckFrontPlate"], { scaleX: 1 }, 0);
+      tl.set("#slipAttachmentStrip", { opacity: 0 }, 0);
+      tl.set("#slipSyncedBadge", { opacity: 0 }, 0);
+      tl.set("#slipSyncSweep", { x: -220, opacity: 0 }, 0);
+      driveIn(0, false);
 
-      // Truck rolls smoothly onto weighbridge with realistic gradual deceleration
-      tl.to(
-        "#truckContainer",
-        {
-          x: 230,
-          duration: 2.5,
-          ease: "power2.out",
-        },
-        0
-      );
+      // ===============================================================
+      // 2. TARE WEIGHT (3.0 – 7.6s): plate read, empty weight registered
+      // ===============================================================
+      anprCapture(3.0, false);
+      tl.call(() => setDisplayedPlate("DL1L"), [], 4.0);
+      tl.call(() => setDisplayedPlate("DL1LAV"), [], 4.25);
+      tl.call(() => setDisplayedPlate(PLATE), [], 4.5);
+      showSlip(4.1);
+      countUp(4.6, "#tareWeightVal", TARE_KG);
+      tl.call(() => setText("#grossWeightVal", "Pending"), [], 4.6);
+      tl.to("#anprSnapReticle", { opacity: 0, duration: 0.3 }, 6.9);
+      hideSlip(7.1);
 
-      // Synchronized wheel rotation
-      tl.to(
-        ".truck-wheel",
-        {
-          rotation: 850,
-          duration: 2.5,
-          ease: "power2.out",
-        },
-        0
-      );
+      // ===============================================================
+      // 3. OUT TO LOADING (7.6 – 10.8s): empty truck exits right
+      // ===============================================================
+      driveOut(7.6);
+      tl.to("#loadingBadge", { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 9.4);
+      // Lane resets while the truck is away; it stays parked off-screen right
+      tl.to(".loadcell-glow-dot", { fill: "#A1A1AA", duration: 0.25 }, 9.8);
+      tl.to("#exitSignalGreenLight", { opacity: 1, duration: 0.2 }, 9.8);
+      tl.to("#exitSignalRedLight", { opacity: 0.15, duration: 0.2 }, 9.8);
+      tl.set("#truckSuspensionGroup", { rotation: 0, y: 0 }, 10.1);
+      tl.set(["#truckFlip", "#truckFrontPlate"], { scaleX: -1 }, 10.1); // turns around at the bay, comes back facing left
+      tl.to("#truckLoad", { opacity: 1, y: 0, duration: 0.01 }, 10.0); // loaded off-screen
+      tl.to("#loadingBadge", { opacity: 0, y: -6, duration: 0.3 }, 10.5);
 
-      // Sequential load cell pressure ripples as wheels pass over
+      // ===============================================================
+      // 4. LOADED RETURN & SAFETY (10.8 – 17.2s): drives in nose-first from the right
+      // ===============================================================
       tl.call(() => {
-        gsap.fromTo("#lcRipple1", { scale: 0.5, opacity: 0.85 }, { scale: 2.2, opacity: 0, duration: 0.45 });
-        gsap.to("#lcDot1", { fill: "#0284C7", duration: 0.2 });
-      }, [], 0.8);
+        setHumanSafetyStatus("scanning");
+      }, [], 10.8);
+      driveIn(10.8, true, true);
+      tl.call(() => setHumanSafetyStatus("detected"), [], 13.8);
+      tl.to("#perimeterRadarGrid", { opacity: 0.95, stroke: "#F59E0B", duration: 0.3 }, 13.8);
+      tl.to("#humanFigure", { opacity: 1, duration: 0.25 }, 13.9);
+      tl.to("#humanBoundingBox", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2.0)" }, 14.05);
+      tl.to("#humanBoundingBox", { opacity: 0.55, duration: 0.2, yoyo: true, repeat: 3 }, 14.4);
+      tl.to("#humanFigure", { x: 52, duration: 0.9 }, 15.2);
+      tl.to("#humanBoundingBox", { opacity: 0, scale: 0.9, duration: 0.3 }, 15.9);
+      tl.to("#perimeterRadarGrid", { stroke: "#10B981", duration: 0.35 }, 16.0);
+      tl.call(() => setHumanSafetyStatus("clear"), [], 16.1);
+      tl.to("#safetyClearBadge", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.8)" }, 16.15);
+      tl.to(["#perimeterRadarGrid", "#safetyClearBadge", "#humanFigure"], { opacity: 0, duration: 0.4 }, 16.8);
 
-      tl.call(() => {
-        gsap.fromTo("#lcRipple2", { scale: 0.5, opacity: 0.85 }, { scale: 2.2, opacity: 0, duration: 0.45 });
-        gsap.to("#lcDot2", { fill: "#0284C7", duration: 0.2 });
-      }, [], 1.3);
+      // ===============================================================
+      // 5. GROSS & NET WEIGHT (17.2 – 23.2s)
+      // ===============================================================
+      anprCapture(17.2, true, true);
+      showSlip(18.4);
+      countUp(18.9, "#grossWeightVal", GROSS_KG);
+      countUp(20.4, "#netWeightVal", NET_KG, 1.0);
+      tl.fromTo("#slipAttachmentStrip", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 21.2);
 
-      tl.call(() => {
-        gsap.fromTo("#lcRipple3", { scale: 0.5, opacity: 0.85 }, { scale: 2.2, opacity: 0, duration: 0.45 });
-        gsap.to("#lcDot3", { fill: "#0284C7", duration: 0.2 });
-      }, [], 1.8);
-
-      tl.call(() => {
-        gsap.fromTo("#lcRipple4", { scale: 0.5, opacity: 0.85 }, { scale: 2.2, opacity: 0, duration: 0.45 });
-        gsap.to("#lcDot4", { fill: "#0284C7", duration: 0.2 });
-      }, [], 2.2);
-
-      // HIGH-BUDGET BRAKING SUSPENSION DIP (2.3s – 2.9s)
-      tl.to(
-        "#truckSuspensionGroup",
-        {
-          rotation: 1.6,
-          y: 2.5,
-          duration: 0.2,
-          ease: "power2.in",
-        },
-        2.3
-      );
-
-      tl.to(
-        "#truckSuspensionGroup",
-        {
-          rotation: -0.6,
-          y: -0.8,
-          duration: 0.25,
-          ease: "sine.inOut",
-        },
-        2.5
-      );
-
-      tl.to(
-        "#truckSuspensionGroup",
-        {
-          rotation: 0,
-          y: 0,
-          duration: 0.35,
-          ease: "sine.out",
-        },
-        2.75
-      );
-
-      // Entry Traffic Signal switches to Red
-      tl.to("#entrySignalGreenLight", { opacity: 0.15, duration: 0.15 }, 2.8);
-      tl.to("#entrySignalRedLight", { opacity: 1, duration: 0.15 }, 2.8);
-
-      // All load cells illuminate in synchronous emerald
-      tl.to(".loadcell-glow-dot", { fill: "#10B981", duration: 0.35, stagger: 0.04 }, 2.9);
-
-      // ==============================================================
-      // PHASE 2: AI HUMAN DETECTION (SAFETY & ANTI-FRAUD) (3.2s – 7.0s)
-      // Generous reading duration for the alert and clearance
-      // ==============================================================
-      tl.call(() => {
-        setActiveStage(2);
-        setHumanSafetyStatus("detected");
-      }, [], 3.2);
-
-      // Project perimeter radar grid in amber
-      tl.to(
-        "#perimeterRadarGrid",
-        {
-          opacity: 0.95,
-          stroke: "#F59E0B",
-          duration: 0.3,
-        },
-        3.2
-      );
-
-      // Human inspector silhouette appears standing near platform edge
-      tl.to("#humanFigure", { opacity: 1, duration: 0.25 }, 3.3);
-
-      // Crisp RED AI bounding box snaps around the person: Human Detected • Hold
-      tl.to(
-        "#humanBoundingBox",
-        {
-          opacity: 1,
-          scale: 1,
-          duration: 0.3,
-          ease: "back.out(2.0)",
-        },
-        3.45
-      );
-
-      // Bounding box pulses with amber warning state (ample time to read)
-      tl.to("#humanBoundingBox", { opacity: 0.55, duration: 0.2, yoyo: true, repeat: 3 }, 3.8);
-
-      // Person looks at tablet and smoothly steps back off the platform to the right
-      tl.to(
-        "#humanFigure",
-        {
-          x: 52,
-          duration: 0.9,
-          ease: "power2.inOut",
-        },
-        5.0
-      );
-
-      // Red bounding box dissolves smoothly
-      tl.to("#humanBoundingBox", { opacity: 0, scale: 0.9, duration: 0.3 }, 5.7);
-
-      // Perimeter radar grid smoothly cross-fades to crisp EMERALD: Zone Clear • 0 Humans
-      tl.to(
-        "#perimeterRadarGrid",
-        {
-          stroke: "#10B981",
-          duration: 0.35,
-        },
-        5.9
-      );
-
-      tl.call(() => setHumanSafetyStatus("clear"), [], 6.0);
-
-      tl.to(
-        "#safetyClearBadge",
-        {
-          opacity: 1,
-          scale: 1,
-          duration: 0.3,
-          ease: "back.out(1.8)",
-        },
-        6.05
-      );
-
-      // Clear badge stays visible for comfortable confirmation
-      tl.to(["#perimeterRadarGrid", "#safetyClearBadge", "#humanFigure"], { opacity: 0, duration: 0.4 }, 6.7);
-
-      // ==============================================================
-      // PHASE 3: ANPR & DUAL CAPTURE (FRONT & REAR) (7.0s – 10.6s)
-      // ==============================================================
-      tl.call(() => setActiveStage(3), [], 7.0);
-
-      // Front ANPR Laser sweep pivoting directly from the camera lens
-      tl.to("#anprLaserSweepContainer", { opacity: 1, duration: 0.2 }, 7.0);
-      tl.fromTo(
-        "#anprLaserSweepContainer",
-        { rotation: -4.0 },
-        { rotation: 4.0, duration: 1.1, ease: "power1.inOut", transformOrigin: "0px 0px" },
-        7.15
-      );
-
-      // Viewfinder reticle snaps cleanly around the plate: UP24AT4598
-      tl.to(
-        "#anprSnapReticle",
-        {
-          opacity: 1,
-          scale: 1,
-          duration: 0.3,
-          ease: "back.out(2.4)",
-        },
-        7.9
-      );
-
-      // Brief reticle lock pulse
-      tl.to("#anprSnapReticle", { opacity: 0.45, duration: 0.15, yoyo: true, repeat: 2 }, 8.2);
-
-      tl.to("#anprLaserSweepContainer", { opacity: 0, duration: 0.25 }, 8.35);
-
-      // SYNCHRONIZED DUAL SHUTTER FLASH (photo snap at 8.5s)
-      tl.to(
-        ["#frontShutterFlash", "#rearShutterFlash"],
-        {
-          opacity: 0.9,
-          duration: 0.1,
-          ease: "power1.in",
-        },
-        8.5
-      );
-      tl.to(
-        ["#frontShutterFlash", "#rearShutterFlash"],
-        {
-          opacity: 0,
-          duration: 0.2,
-          ease: "power2.out",
-        },
-        8.6
-      );
-
-      // FLYING THUMBNAIL PHOTO FRAMES ARC INTO RPi-4B HUB
-      tl.set(".flying-thumbnail-frame", { opacity: 1, scale: 0.85 }, 8.7);
-
-      // Front Camera Thumbnail arcs from front plate (535, 320) into hub (148, 295)
-      tl.fromTo(
-        "#thumbFront",
-        { x: 535, y: 320 },
-        {
-          x: 148,
-          y: 295,
-          duration: 0.8,
-          ease: "power2.inOut",
-        },
-        8.7
-      );
-
-      // Rear Camera Thumbnail arcs from rear plate (244, 316) into hub (148, 295)
-      tl.fromTo(
-        "#thumbRear",
-        { x: 244, y: 316 },
-        {
-          x: 148,
-          y: 295,
-          duration: 0.7,
-          ease: "power1.inOut",
-        },
-        8.75
-      );
-
-      // Cabin / Driver Thumbnail arcs from cabin window (475, 260) into hub (148, 295)
-      tl.fromTo(
-        "#thumbCabin",
-        { x: 475, y: 260 },
-        {
-          x: 148,
-          y: 295,
-          duration: 0.75,
-          ease: "power2.inOut",
-        },
-        8.8
-      );
-
-      tl.to(".flying-thumbnail-frame", { opacity: 0, scale: 0, duration: 0.15 }, 9.7);
-
-      // RPi DIN-Rail Hub activity LED flashes rapidly
-      tl.to("#edgeHubActivityLed", { fill: "#10B981", duration: 0.1, repeat: 6, yoyo: true }, 8.9);
-
-      // ==============================================================
-      // PHASE 4: OFFICIAL SLIP BUILD (10.6s – 15.6s)
-      // Generous 5-second display window so all weights and text are effortlessly readable
-      // ==============================================================
-      tl.call(() => setActiveStage(4), [], 10.6);
-
-      // Floating Official System Export Slip unfolds into open space above truck
-      tl.to(
-        "#officialExportSlip",
-        {
-          opacity: 1,
-          y: 0,
-          scale: 1,
-          duration: 0.65,
-          ease: "power3.out",
-        },
-        10.7
-      );
-
-      // Live Weight Numbers breakdown lock in smoothly over 1.6s
-      const weights = { gross: 0, net: 0 };
-      tl.to(
-        weights,
-        {
-          gross: 25740,
-          net: 0,
-          duration: 1.6,
-          ease: "power2.out",
-          onUpdate: () => {
-            const grossEl = containerRef.current?.querySelector("#grossWeightVal");
-            const netEl = containerRef.current?.querySelector("#netWeightVal");
-            if (grossEl) grossEl.textContent = `${Math.round(weights.gross).toLocaleString("en-US")} kg`;
-            if (netEl) netEl.textContent = `${Math.round(weights.net).toLocaleString("en-US")} kg`;
-          },
-        },
-        10.9
-      );
-
-      // Plate typewriter at easy reading pace: KA01EF9012
-      tl.call(() => setDisplayedPlate("KA01"), [], 11.0);
-      tl.call(() => setDisplayedPlate("KA01EF"), [], 11.3);
-      tl.call(() => setDisplayedPlate("KA01EF9012"), [], 11.6);
-
-      // Slide in the 5 Images Attached thumbnail strip
-      tl.fromTo(
-        "#slipAttachmentStrip",
-        { opacity: 0, y: 8 },
-        { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" },
-        12.3
-      );
-
-      // Slip stays steadily on screen through 15.6s (over 3 full seconds of stable reading time!)
-
-      // ==============================================================
-      // PHASE 5: SYNC & CLEARANCE (15.6s – 19.5s)
-      // ==============================================================
-      tl.call(() => setActiveStage(5), [], 15.6);
-
-      // Checkmark sweep animation across the slip: Synced to Cloud ✓
-      tl.to("#slipSyncSweep", { x: 300, opacity: 0.6, duration: 0.6, ease: "power1.inOut" }, 15.7);
-      tl.to("#slipSyncedBadge", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 15.9);
-
-      // Traffic light switches Red -> Green
-      tl.to("#exitSignalRedLight", { opacity: 0.15, duration: 0.25 }, 16.3);
-      tl.to("#exitSignalGreenLight", { opacity: 1, duration: 0.25 }, 16.3);
-
-      // Floating slip gently glides up and fades out
-      tl.to(
-        "#officialExportSlip",
-        {
-          opacity: 0,
-          y: -14,
-          scale: 0.96,
-          duration: 0.5,
-          ease: "power2.in",
-        },
-        16.9
-      );
-
-      tl.to("#anprSnapReticle", { opacity: 0, duration: 0.3 }, 16.9);
-
-      // Truck accelerates smoothly off-screen with subtle rear squat & wheel-spin ease-in
-      tl.to(
-        "#truckSuspensionGroup",
-        {
-          rotation: -0.7,
-          y: 1.2,
-          duration: 0.45,
-          ease: "power1.in",
-        },
-        17.1
-      );
-
-      tl.to(
-        "#truckContainer",
-        {
-          x: 960,
-          duration: 2.1,
-          ease: "power2.in",
-        },
-        17.1
-      );
-
-      tl.to(
-        ".truck-wheel",
-        {
-          rotation: "+=820",
-          duration: 2.1,
-          ease: "power2.in",
-        },
-        17.1
-      );
-
-      // Reset for seamless loop restart
-      tl.to("#exitSignalGreenLight", { opacity: 0.15, duration: 0.2 }, 19.2);
-      tl.to("#exitSignalRedLight", { opacity: 1, duration: 0.2 }, 19.2);
-      tl.to("#entrySignalRedLight", { opacity: 0.15, duration: 0.2 }, 19.2);
-      tl.to("#entrySignalGreenLight", { opacity: 1, duration: 0.2 }, 19.2);
-
-      tl.to(".loadcell-glow-dot", { fill: "#A1A1AA", duration: 0.25 }, 19.2);
-      tl.call(() => setDisplayedPlate(""), [], 19.3);
-
-      tl.set("#truckContainer", { x: -360, y: 185 }, 19.5);
-      tl.set("#truckSuspensionGroup", { rotation: 0, y: 0 }, 19.5);
-      tl.set("#humanFigure", { x: 0, opacity: 0 }, 19.5);
+      // ===============================================================
+      // 6. SYNC & EXIT (23.2 – 27.2s): loaded truck drives on, out to the left
+      // ===============================================================
+      tl.to("#slipSyncSweep", { x: 300, opacity: 0.6, duration: 0.6, ease: "power1.inOut" }, 23.3);
+      tl.to("#slipSyncedBadge", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 23.5);
+      hideSlip(24.4);
+      tl.to("#anprSnapReticle", { opacity: 0, duration: 0.3 }, 24.4);
+      driveOut(24.6, true);
+      resetLane(26.9);
+      tl.set("#truckLoad", { opacity: 0, y: -10 }, 27.2);
+      tl.set("#humanFigure", { x: 0, opacity: 0 }, 27.2);
+      tl.call(() => setDisplayedPlate(""), [], 27.2);
     },
     { scope: containerRef }
   );
 
-  const togglePlay = () => {
-    if (!timelineRef.current) return;
-    if (isPlaying) {
-      timelineRef.current.pause();
-      setIsPlaying(false);
-    } else {
-      timelineRef.current.play();
-      setIsPlaying(true);
-    }
-  };
-
-  const jumpToStage = (time: number, stageId: number) => {
-    if (!timelineRef.current) return;
-    timelineRef.current.seek(time);
-    setActiveStage(stageId);
-    if (!isPlaying) {
-      timelineRef.current.play();
-      setIsPlaying(true);
-    }
-  };
-
-  const resetAnimation = () => {
-    if (!timelineRef.current) return;
-    timelineRef.current.restart();
-    setIsPlaying(true);
-    setActiveStage(1);
-  };
-
   return (
     <div
       ref={containerRef}
-      className="relative w-full rounded-[16px] border border-[#e3dacc] bg-[#f0eee6] overflow-hidden p-4 sm:p-6"
+      className="relative w-full rounded-[16px] border border-[#d9e3cf] bg-[#eaefe4] overflow-hidden p-4 sm:p-6"
     >
-      {/* Top Header / IoT Telemetry Status Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-[#e3dacc] text-xs font-mono">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 px-3 py-1 rounded-[6px] bg-[#faf9f5] border border-[#d1cfc5]">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#10b981] opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#10b981]" />
-            </span>
-            <span className="text-[#141413] font-bold tracking-wider">LANE 01 // UNMANNED WEIGHBRIDGE</span>
-          </div>
-          <span className="text-[#5e5d59] hidden sm:inline">GLUVOK EDGE v4.9</span>
-        </div>
-
-        <div className="flex items-center gap-4 text-[#5e5d59]">
-          <span className="hidden md:inline flex items-center gap-1.5">
-            <Cpu className="w-3.5 h-3.5 text-[#141413]" aria-hidden="true" />
-            <span>EDGE HUB: <strong className="text-[#141413]">RPi-4B-GW01 (Dual ANPR)</strong></span>
-          </span>
-          <span className="text-[#b0aea5] hidden md:inline">/</span>
-          <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-[6px] bg-[#faf9f5] text-[#141413] border border-[#d1cfc5] font-medium">
-            <Wifi className="w-3.5 h-3.5 text-[#10b981]" aria-hidden="true" />
-            <span>CLOUD SYNCED</span>
-          </div>
-        </div>
-      </div>
-
       {/* ============================================================== */}
       {/* MAIN ARCHITECTURAL SKETCH STAGE (Ivory Canvas)                 */}
       {/* ============================================================== */}
-      <div className="relative w-full aspect-[16/8] min-h-[380px] sm:min-h-[440px] bg-[#faf9f5] rounded-[12px] border border-[#d1cfc5] overflow-hidden select-none flex items-center justify-center">
+      <div className="relative w-full aspect-[16/8] min-h-[380px] sm:min-h-[440px] bg-[#f6f8f3] rounded-[12px] border border-[#c3d0b8] overflow-hidden select-none flex items-center justify-center">
         {/* Subtle Architectural Paper Dot Grid */}
         <div className="absolute inset-0 architectural-dot-grid opacity-70 pointer-events-none" />
 
         {/* Top Viewport Dual Camera Indicator */}
-        <div className="absolute top-3 left-3 z-10 flex items-center gap-2">
-          <span className="text-[10px] font-mono font-bold text-[#141413] px-2.5 py-1 rounded-[6px] border border-[#d1cfc5] bg-[#faf9f5] flex items-center gap-1.5">
-            <Camera className="w-3 h-3 text-[#141413]" aria-hidden="true" />
+        <div className="absolute top-3 left-3 z-10 hidden sm:flex items-center gap-2">
+          <span className="text-[10px] font-mono font-bold text-[#1f2e25] px-2.5 py-1 rounded-[6px] border border-[#c3d0b8] bg-[#f6f8f3] flex items-center gap-1.5">
+            <Camera className="w-3 h-3 text-[#1f2e25]" aria-hidden="true" />
             <span>DUAL CAMERAS // FRONT & REAR</span>
           </span>
-          <span className="text-[10px] font-mono text-[#10b981] font-semibold px-2 py-0.5 rounded-[4px] bg-[#faf9f5] border border-[#d1cfc5]">
+          <span className="text-[10px] font-mono text-[#10b981] font-semibold px-2 py-0.5 rounded-[4px] bg-[#f6f8f3] border border-[#c3d0b8]">
             60 FPS LIVE
           </span>
         </div>
@@ -579,12 +312,12 @@ export const WeighbridgeAnimation: React.FC = () => {
         {/* Safety Zone Status Pill (Top Right) */}
         <div className="absolute top-3 right-3 z-10">
           {humanSafetyStatus === "detected" ? (
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-[#faf9f5] border border-[#d97757] text-[#d97757] text-[10px] font-mono font-bold animate-pulse">
-              <AlertTriangle className="w-3 h-3 text-[#d97757]" aria-hidden="true" />
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-[#f6f8f3] border border-[#6f9152] text-[#6f9152] text-[10px] font-mono font-bold animate-pulse">
+              <AlertTriangle className="w-3 h-3 text-[#6f9152]" aria-hidden="true" />
               <span>PERIMETER ALERT: HUMAN DETECTED</span>
             </div>
           ) : (
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-[#faf9f5] border border-[#d1cfc5] text-[#141413] text-[10px] font-mono font-medium">
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-[#f6f8f3] border border-[#c3d0b8] text-[#1f2e25] text-[10px] font-mono font-medium">
               <UserCheck className="w-3 h-3 text-[#10b981]" aria-hidden="true" />
               <span>PERIMETER CLEAR · 0 HUMANS</span>
             </div>
@@ -592,34 +325,34 @@ export const WeighbridgeAnimation: React.FC = () => {
         </div>
 
         {/* ============================================================ */}
-        {/* THE OFFICIAL GLUVOK SYSTEM EXPORT SLIP CARD                  */}
+        {/* THE OFFICIAL MESTO SYSTEM EXPORT SLIP CARD                  */}
         {/* Positioned above the truck cargo container with zero overlap */}
         {/* ============================================================ */}
         <div
           id="officialExportSlip"
-          className="absolute top-4 sm:top-5 left-[39%] -translate-x-1/2 z-20 w-[92%] sm:w-[440px] p-3.5 sm:p-4 rounded-[12px] bg-[#faf9f5]/98 border border-[#141413]/20 pointer-events-none transition-all overflow-hidden"
+          className="absolute top-4 sm:top-5 inset-x-0 mx-auto z-20 w-[92%] max-w-[440px] p-3.5 sm:p-4 rounded-[12px] bg-[#f6f8f3]/98 border border-[#1f2e25]/20 pointer-events-none transition-all overflow-hidden"
         >
           {/* Subtle Sync Checkmark Scan Sweep Effect */}
           <div
             id="slipSyncSweep"
-            className="absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-transparent via-[#bcd1ca]/40 to-transparent pointer-events-none"
+            className="absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-transparent via-[#c9dcb4]/40 to-transparent pointer-events-none"
           />
 
           {/* Slip Header */}
-          <div className="flex items-center justify-between pb-2 mb-2 border-b border-[#e3dacc] text-xs font-mono">
+          <div className="flex items-center justify-between pb-2 mb-2 border-b border-[#d9e3cf] text-xs font-mono">
             <div className="flex items-center gap-2">
-              <span className="font-bold tracking-tight text-[#141413] font-sans">
-                GLUVOK
+              <span className="font-bold tracking-tight text-[#1f2e25] font-sans">
+                MESTO
               </span>
-              <span className="px-2 py-0.5 rounded-[4px] bg-[#f0eee6] border border-[#d1cfc5] text-[10px] font-bold text-[#141413]">
+              <span className="px-2 py-0.5 rounded-[4px] bg-[#eaefe4] border border-[#c3d0b8] text-[10px] font-bold text-[#1f2e25]">
                 OFFICIAL SYSTEM EXPORT
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-medium text-[#5e5d59]">Record #3</span>
+              <span className="text-[11px] font-medium text-[#55645a]">Record #89</span>
               <div
                 id="slipSyncedBadge"
-                className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-[#141413] text-[#faf9f5] text-[10px] font-bold"
+                className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-[#1f2e25] text-[#f6f8f3] text-[10px] font-bold"
               >
                 <CloudUpload className="w-2.5 h-2.5" aria-hidden="true" />
                 <span>Synced to Cloud ✓</span>
@@ -631,51 +364,51 @@ export const WeighbridgeAnimation: React.FC = () => {
           <div className="grid grid-cols-4 gap-2.5 items-center py-0.5">
             {/* 1. Vehicle Plate */}
             <div className="flex flex-col min-w-0">
-              <span className="text-[9px] font-mono text-[#5e5d59] uppercase tracking-wider flex items-center gap-0.5">
-                <Eye className="w-2.5 h-2.5 text-[#5e5d59] shrink-0" aria-hidden="true" />
+              <span className="text-[9px] font-mono text-[#55645a] uppercase tracking-wider flex items-center gap-0.5">
+                <Eye className="w-2.5 h-2.5 text-[#55645a] shrink-0" aria-hidden="true" />
                 Vehicle
               </span>
-              <span className="text-xs sm:text-sm font-mono font-bold text-[#141413] tracking-wider truncate">
+              <span className="text-xs sm:text-sm font-mono font-bold text-[#1f2e25] tracking-wider truncate">
                 {displayedPlate || "Scanning..."}
               </span>
             </div>
 
             {/* 2. Gross Weight */}
             <div className="flex flex-col min-w-0">
-              <span className="text-[9px] font-mono text-[#5e5d59] uppercase tracking-wider">
+              <span className="text-[9px] font-mono text-[#55645a] uppercase tracking-wider">
                 Gross
               </span>
               <span
                 id="grossWeightVal"
-                className="text-xs sm:text-sm font-mono font-bold text-[#3d3d3a] truncate tabular-nums"
+                className="text-xs sm:text-sm font-mono font-bold text-[#34443a] truncate tabular-nums"
               >
-                0 kg
+                —
               </span>
             </div>
 
             {/* 3. Tare Weight */}
             <div className="flex flex-col min-w-0">
-              <span className="text-[9px] font-mono text-[#5e5d59] uppercase tracking-wider">
+              <span className="text-[9px] font-mono text-[#55645a] uppercase tracking-wider">
                 Tare
               </span>
               <span
                 id="tareWeightVal"
-                className="text-xs sm:text-sm font-mono font-bold text-[#5e5d59] truncate tabular-nums"
+                className="text-xs sm:text-sm font-mono font-bold text-[#55645a] truncate tabular-nums"
               >
-                6,700 kg
+                —
               </span>
             </div>
 
             {/* 4. Net Weight */}
             <div className="flex flex-col items-end justify-center min-w-0">
-              <span className="text-[9px] font-mono text-[#141413] uppercase tracking-wider font-bold">
+              <span className="text-[9px] font-mono text-[#1f2e25] uppercase tracking-wider font-bold">
                 Net Weight
               </span>
               <span
                 id="netWeightVal"
-                className="text-xs sm:text-sm font-mono font-black text-[#141413] bg-[#f0eee6] px-2 py-0.5 rounded-[4px] border border-[#d1cfc5] tabular-nums"
+                className="text-xs sm:text-sm font-mono font-black text-[#1f2e25] bg-[#eaefe4] px-2 py-0.5 rounded-[4px] border border-[#c3d0b8] tabular-nums"
               >
-                0 kg
+                —
               </span>
             </div>
           </div>
@@ -683,12 +416,12 @@ export const WeighbridgeAnimation: React.FC = () => {
           {/* Attached Scans Strip: 5 images attached */}
           <div
             id="slipAttachmentStrip"
-            className="mt-2.5 pt-2 border-t border-[#e3dacc] flex items-center justify-between text-[10px] font-mono text-[#5e5d59]"
+            className="mt-2.5 pt-2 border-t border-[#d9e3cf] flex items-center justify-between text-[10px] font-mono text-[#55645a]"
           >
             <div className="flex items-center gap-1.5">
-              <FileCheck2 className="w-3 h-3 text-[#141413]" aria-hidden="true" />
-              <span className="font-semibold text-[#141413]">5 images attached:</span>
-              <span className="text-[#87867f] hidden sm:inline">(Front·Rear·Cab·Axle·Doc)</span>
+              <FileCheck2 className="w-3 h-3 text-[#1f2e25]" aria-hidden="true" />
+              <span className="font-semibold text-[#1f2e25]">5 images attached:</span>
+              <span className="text-[#7c8a7f] hidden sm:inline">(Front·Rear·Cab·Axle·Doc)</span>
             </div>
 
             {/* 5 Miniature thumbnail previews */}
@@ -703,7 +436,7 @@ export const WeighbridgeAnimation: React.FC = () => {
                 <div
                   key={idx}
                   title={th.title}
-                  className="w-4.5 h-4 rounded-[3px] bg-[#faf9f5] border border-[#d1cfc5] flex items-center justify-center text-[7.5px] font-bold text-[#141413]"
+                  className="w-4.5 h-4 rounded-[3px] bg-[#f6f8f3] border border-[#c3d0b8] flex items-center justify-center text-[7.5px] font-bold text-[#1f2e25]"
                 >
                   {th.label}
                 </div>
@@ -1066,7 +799,7 @@ export const WeighbridgeAnimation: React.FC = () => {
               {/* Pill badge above the plate */}
               <rect x="-18" y="-19" width="36" height="7.5" rx="2" fill="#0284C7" />
               <text x="0" y="-14" fill="#FFFFFF" fontSize="3.6" fontWeight="900" textAnchor="middle" fontFamily="monospace">
-                KA01EF9012
+                DL1LAV0581
               </text>
             </g>
           </g>
@@ -1258,45 +991,28 @@ export const WeighbridgeAnimation: React.FC = () => {
           {/* 6. TRUCK CONTAINER (Hand-Drawn Sketch Model)                */}
           {/* ========================================================== */}
           <g id="truckContainer">
-            <Truck plateNumber="KA01EF9012" />
+            <g id="truckFlip">
+              <Truck plateNumber="DL1LAV0581" />
+            </g>
           </g>
         </svg>
 
-        {/* Current Sequence Stage Tag (Bottom Left) */}
-        <div className="absolute bottom-3 left-3 z-10 flex items-center gap-2 px-3 py-1.5 rounded-[6px] bg-[#faf9f5] border border-[#d1cfc5] text-xs font-mono">
-          <Layers className="w-3.5 h-3.5 text-[#141413]" aria-hidden="true" />
-          <span className="text-[#5e5d59]">
-            PHASE:{" "}
-            <strong className="text-[#141413]">
-              {stages.find((s) => s.id === activeStage)?.name || "1. Arrival & Load Cells"}
-            </strong>
+        {/* Shown while the empty truck is away being loaded */}
+        <div
+          id="loadingBadge"
+          className="absolute inset-x-0 top-1/2 z-20 mx-auto w-fit -mt-5 flex items-center gap-2 px-4 py-2 rounded-[10px] bg-[#f6f8f3] border border-[#c3d0b8] text-xs font-mono text-[#1f2e25] pointer-events-none opacity-0"
+        >
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#F59E0B] opacity-75" />
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#F59E0B]" />
+          </span>
+          <span>
+            Loading at bay · returning for <strong>gross weight</strong>
           </span>
         </div>
+
       </div>
 
-      {/* ============================================================== */}
-      {/* INTERACTIVE MASTER STAGE SCRUBBER CONTROLS                     */}
-      {/* ============================================================== */}
-      <div className="mt-4 pt-4 border-t border-[#e3dacc] flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
-        {/* Stage Selector Pills */}
-        <div className="flex flex-wrap items-center gap-1.5 w-full justify-center sm:justify-start" role="group" aria-label="Animation Stage Selector">
-          {stages.map((stg) => (
-            <button
-              type="button"
-              key={stg.id}
-              onClick={() => jumpToStage(stg.time, stg.id)}
-              aria-current={activeStage === stg.id ? "step" : undefined}
-              className={`min-h-[38px] sm:min-h-[36px] px-3 py-1.5 rounded-[6px] text-xs font-mono transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-[#141413] focus-visible:outline-none flex items-center justify-center ${
-                activeStage === stg.id
-                  ? "bg-[#141413] text-[#faf9f5] font-bold"
-                  : "bg-[#faf9f5] text-[#5e5d59] hover:text-[#141413] hover:bg-[#e8e6dc] border border-[#d1cfc5]"
-              }`}
-            >
-              {stg.name}
-            </button>
-          ))}
-        </div>
-      </div>
     </div>
   );
 };

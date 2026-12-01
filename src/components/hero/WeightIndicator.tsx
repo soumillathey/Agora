@@ -52,7 +52,7 @@ export const WeightIndicator: React.FC<WeightIndicatorProps> = () => {
 
       {/* Brand Header */}
       <text x="20" y="22" fill="#0F172A" fontSize="8" fontWeight="800" letterSpacing="1" fontFamily="sans-serif">
-        GLUVOK
+        MESTO
       </text>
       <text x="63" y="22" fill="#00C853" fontSize="6.8" fontWeight="bold" fontFamily="monospace">
         IND-9000 SMART INDICATOR

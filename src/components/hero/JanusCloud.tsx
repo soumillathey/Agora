@@ -116,7 +116,7 @@ export const JanusCloud: React.FC = () => {
             strokeWidth="1"
           />
           <text x="0" y="12" fill="#0F172A" fontSize="9" fontWeight="900" letterSpacing="2" textAnchor="middle" fontFamily="sans-serif">
-            GLUVOK
+            MESTO
           </text>
           <text x="0" y="22" fill="#64748B" fontSize="5.5" fontWeight="bold" letterSpacing="1" textAnchor="middle" fontFamily="monospace">
             CLOUD ENGINE
