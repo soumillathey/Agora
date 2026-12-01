@@ -9,14 +9,14 @@ interface TruckProps {
  * - Charcoal sketch outlines with authentic hand-drawn / crayon jitter
  * - Pure white cab with door contour and door handle
  * - Pastel sky-blue windshield with interior sketch reflection line
- * - Soft muted grey cargo container with horizontal sketched slats
+ * - Open rack body with a toggleable cargo load (#truckLoad)
  * - Taupe / warm grey chassis beam
  * - Two sketch wheels with rotation markers
- * - Front bumper license plate: UP24AT4598
+ * - Front bumper license plate (from plateNumber)
  * - Rear commercial fleet plate marker
  * - Supports GSAP physics suspension pitch (cab tilt on braking)
  */
-export const Truck: React.FC<TruckProps> = ({ plateNumber = "KA01EF9012" }) => {
+export const Truck: React.FC<TruckProps> = ({ plateNumber = "DL1LAV0581" }) => {
   return (
     <g id="truckVehicle" className="truck-sketch select-none">
       <defs>
@@ -91,45 +91,45 @@ export const Truck: React.FC<TruckProps> = ({ plateNumber = "KA01EF9012" }) => {
         </g>
 
         {/* ============================================================ */}
-        {/* 2. CARGO CONTAINER (Soft Grey with Horizontal Sketch Slats)  */}
+        {/* 2. OPEN RACK BODY + TOGGLEABLE CARGO LOAD                    */}
+        {/* #truckLoad is hidden while the truck is empty (tare pass)    */}
+        {/* and shown once it returns loaded (gross pass).               */}
         {/* ============================================================ */}
-        <g id="sketchContainerGroup" filter="url(#handDrawnFilter)">
-          {/* Main Cargo Box Outline & Fill */}
+        <g id="truckLoad" filter="url(#handDrawnFilter)">
+          {/* Heaped load */}
           <path
-            d="M 22 28 
-               L 204 28 
-               C 207 28, 209 30, 209 33 
-               L 209 135 
-               L 22 135 
-               C 19 135, 17 133, 17 130 
-               L 17 33 
-               C 17 30, 19 28, 22 28 
-               Z"
+            d="M 24 94 L 24 64 C 44 50, 74 44, 102 49 C 128 40, 166 44, 203 60 L 203 94 Z"
+            fill="#C9A27E"
+            stroke="#18181B"
+            strokeWidth="2.8"
+            strokeLinejoin="round"
+          />
+          {/* Sack outlines */}
+          <path d="M 40 70 C 52 62, 70 62, 80 70" fill="none" stroke="#18181B" strokeWidth="2" strokeLinecap="round" />
+          <path d="M 92 62 C 106 54, 124 54, 136 62" fill="none" stroke="#18181B" strokeWidth="2" strokeLinecap="round" />
+          <path d="M 146 66 C 160 58, 178 60, 190 70" fill="none" stroke="#18181B" strokeWidth="2" strokeLinecap="round" />
+          <path d="M 56 84 C 70 76, 90 76, 104 84" fill="none" stroke="#18181B" strokeWidth="2" strokeLinecap="round" />
+          <path d="M 120 82 C 136 74, 156 74, 170 82" fill="none" stroke="#18181B" strokeWidth="2" strokeLinecap="round" />
+        </g>
+
+        <g id="sketchContainerGroup" filter="url(#handDrawnFilter)">
+          {/* Open rack: top rail, mid rail and stake posts */}
+          <line x1="19" y1="40" x2="207" y2="40" stroke="#18181B" strokeWidth="3.4" strokeLinecap="round" />
+          <line x1="19" y1="66" x2="207" y2="66" stroke="#18181B" strokeWidth="2.4" strokeLinecap="round" />
+          {[20, 58, 96, 134, 172, 206].map((x) => (
+            <line key={x} x1={x} y1="40" x2={x} y2="94" stroke="#18181B" strokeWidth="3" strokeLinecap="round" />
+          ))}
+
+          {/* Low side wall */}
+          <path
+            d="M 22 94 L 204 94 C 207 94, 209 96, 209 99 L 209 135 L 22 135 C 19 135, 17 133, 17 130 L 17 99 C 17 96, 19 94, 22 94 Z"
             fill="#D2D6DC"
             stroke="#18181B"
-            strokeWidth="3.8"
+            strokeWidth="3.6"
             strokeLinejoin="round"
-            strokeLinecap="round"
           />
-
-          {/* Top Overhang Slat */}
-          <line
-            x1="18"
-            y1="34"
-            x2="208"
-            y2="34"
-            stroke="#18181B"
-            strokeWidth="3"
-            strokeLinecap="round"
-          />
-
-          {/* 6 Horizontal Sketched Slats */}
-          <line x1="32" y1="48" x2="198" y2="48" stroke="#18181B" strokeWidth="2.8" strokeLinecap="round" />
-          <line x1="30" y1="62" x2="194" y2="62" stroke="#18181B" strokeWidth="2.8" strokeLinecap="round" />
-          <line x1="34" y1="76" x2="196" y2="76" stroke="#18181B" strokeWidth="2.8" strokeLinecap="round" />
-          <line x1="28" y1="90" x2="198" y2="90" stroke="#18181B" strokeWidth="2.8" strokeLinecap="round" />
-          <line x1="32" y1="104" x2="192" y2="104" stroke="#18181B" strokeWidth="2.8" strokeLinecap="round" />
-          <line x1="26" y1="118" x2="199" y2="118" stroke="#18181B" strokeWidth="2.8" strokeLinecap="round" />
+          <line x1="30" y1="108" x2="198" y2="108" stroke="#18181B" strokeWidth="2.6" strokeLinecap="round" />
+          <line x1="26" y1="121" x2="199" y2="121" stroke="#18181B" strokeWidth="2.6" strokeLinecap="round" />
         </g>
 
         {/* ============================================================ */}
@@ -230,7 +230,7 @@ export const Truck: React.FC<TruckProps> = ({ plateNumber = "KA01EF9012" }) => {
             strokeWidth="2"
           />
 
-          {/* Front License Plate: UP24AT4598 */}
+          {/* Front License Plate */}
           <g id="truckFrontPlate" transform="translate(294, 130)">
             <rect
               x="0"
@@ -254,7 +254,7 @@ export const Truck: React.FC<TruckProps> = ({ plateNumber = "KA01EF9012" }) => {
               letterSpacing="0.1"
               textAnchor="middle"
             >
-              UP24AT
+              {plateNumber.slice(0, 6)}
             </text>
             <text
               x="13.2"
@@ -266,7 +266,7 @@ export const Truck: React.FC<TruckProps> = ({ plateNumber = "KA01EF9012" }) => {
               letterSpacing="0.2"
               textAnchor="middle"
             >
-              4598
+              {plateNumber.slice(6)}
             </text>
           </g>
         </g>
