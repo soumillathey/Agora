@@ -84,7 +84,7 @@ export const Truck: React.FC<TruckProps> = ({ plateNumber = "DL1LAV0581" }) => {
             width="6"
             height="12"
             rx="1"
-            fill="#EF4444"
+            fill="#B33A2B"
             stroke="#18181B"
             strokeWidth="1.5"
           />

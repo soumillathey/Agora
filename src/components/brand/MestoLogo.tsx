@@ -12,7 +12,7 @@ export const MestoMark: React.FC<Props> = ({ className = "h-6 w-auto", title = "
   // eslint-disable-next-line @next/next/no-img-element
   const img = <img src="/mesto-logo.png" alt={title} className={`${className} object-contain`} />;
   if (!inverse) return img;
-  return <span className="inline-flex rounded-[8px] bg-[#f6f8f3] p-1">{img}</span>;
+  return <span className="inline-flex rounded-[8px] bg-[#F5F3EC] p-1">{img}</span>;
 };
 
 /** Mark + wordmark lockup. */

@@ -1,11 +1,20 @@
 import type { Metadata } from "next";
-import { Manrope } from "next/font/google";
+import { Manrope, Shippori_Mincho } from "next/font/google";
 import "./globals.css";
 
 const manrope = Manrope({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-manrope",
+});
+
+// Used only for the few kanji accents (計量, 一二三, 風袋/総重量/正味)
+const mincho = Shippori_Mincho({
+  weight: ["600", "800"],
+  subsets: ["latin"],
+  display: "swap",
+  preload: false,
+  variable: "--font-mincho",
 });
 
 export const metadata: Metadata = {
@@ -20,11 +29,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${manrope.variable} h-full scroll-smooth`}>
+    <html lang="en" className={`${manrope.variable} ${mincho.variable} h-full scroll-smooth`}>
       <head>
-        <meta name="theme-color" content="#ffffff" />
+        <meta name="theme-color" content="#ECE9E0" />
       </head>
-      <body className="min-h-full flex flex-col bg-white text-[#1c241f] font-sans selection:bg-[#d7e5c4] selection:text-[#1f2e25]">
+      <body className="min-h-full flex flex-col washi bg-[#ECE9E0] text-[#1E1D1B] font-sans selection:bg-[#D6DCC0] selection:text-[#1E1D1B]">
         {/* Accessible Skip Link */}
         <a
           href="#main-content"

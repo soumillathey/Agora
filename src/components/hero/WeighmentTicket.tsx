@@ -33,13 +33,13 @@ export const WeighmentTicket: React.FC<WeighmentTicketProps> = ({
         height="138"
         rx="8"
         fill="#FFFFFF"
-        stroke="#E2E8F0"
+        stroke="#DDD9CE"
         strokeWidth="1.2"
       />
 
       {/* Top Header */}
-      <rect x="0" y="0" width="210" height="20" rx="8" fill="#F8FAFC" />
-      <line x1="0" y1="20" x2="210" y2="20" stroke="#E2E8F0" strokeWidth="1" />
+      <rect x="0" y="0" width="210" height="20" rx="8" fill="#F0EDE5" />
+      <line x1="0" y1="20" x2="210" y2="20" stroke="#DDD9CE" strokeWidth="1" />
 
       {/* Header Info */}
       <circle cx="10" cy="10" r="3" fill="#00C853" />
@@ -65,7 +65,7 @@ export const WeighmentTicket: React.FC<WeighmentTicketProps> = ({
 
       {/* Row 1: Vehicle Plate */}
       <g transform="translate(12, 34)">
-        <text fill="#64748B" fontSize="5.8" fontFamily="sans-serif">
+        <text fill="#6B6862" fontSize="5.8" fontFamily="sans-serif">
           VEHICLE REGISTRATION:
         </text>
         <text y="11" fill="#0F172A" fontSize="10.5" fontWeight="900" letterSpacing="1" fontFamily="monospace">
@@ -76,7 +76,7 @@ export const WeighmentTicket: React.FC<WeighmentTicketProps> = ({
       {/* Row 2: Weight Metrics Grid */}
       <g transform="translate(12, 62)">
         <g>
-          <text fill="#64748B" fontSize="5.2" fontFamily="sans-serif">
+          <text fill="#6B6862" fontSize="5.2" fontFamily="sans-serif">
             GROSS WT
           </text>
           <text y="9.5" fill="#047857" fontSize="9" fontWeight="bold" fontFamily="monospace">
@@ -84,15 +84,15 @@ export const WeighmentTicket: React.FC<WeighmentTicketProps> = ({
           </text>
         </g>
         <g transform="translate(65, 0)">
-          <text fill="#64748B" fontSize="5.2" fontFamily="sans-serif">
+          <text fill="#6B6862" fontSize="5.2" fontFamily="sans-serif">
             TARE WT
           </text>
-          <text y="9.5" fill="#334155" fontSize="9" fontWeight="bold" fontFamily="monospace">
+          <text y="9.5" fill="#3A3834" fontSize="9" fontWeight="bold" fontFamily="monospace">
             {tareWeight}
           </text>
         </g>
         <g transform="translate(130, 0)">
-          <text fill="#64748B" fontSize="5.2" fontFamily="sans-serif">
+          <text fill="#6B6862" fontSize="5.2" fontFamily="sans-serif">
             NET WT
           </text>
           <text y="9.5" fill="#0284C7" fontSize="9" fontWeight="bold" fontFamily="monospace">
@@ -101,18 +101,18 @@ export const WeighmentTicket: React.FC<WeighmentTicketProps> = ({
         </g>
       </g>
 
-      <line x1="12" y1="84" x2="198" y2="84" stroke="#F1F5F9" strokeWidth="1.2" strokeDasharray="3 2" />
+      <line x1="12" y1="84" x2="198" y2="84" stroke="#E9E6DD" strokeWidth="1.2" strokeDasharray="3 2" />
 
       {/* Row 3: Timestamp & Edge Node */}
       <g transform="translate(12, 95)">
-        <text fill="#64748B" fontSize="5.2" fontFamily="sans-serif">
+        <text fill="#6B6862" fontSize="5.2" fontFamily="sans-serif">
           TIMESTAMP:
         </text>
         <text x="44" y="0" fill="#0F172A" fontSize="5.8" fontWeight="bold" fontFamily="monospace">
           22-NOV-2026 14:32:08 IST
         </text>
 
-        <text y="10" fill="#64748B" fontSize="5.2" fontFamily="sans-serif">
+        <text y="10" fill="#6B6862" fontSize="5.2" fontFamily="sans-serif">
           EDGE NODE:
         </text>
         <text x="44" y="10" fill="#047857" fontSize="5.8" fontWeight="bold" fontFamily="monospace">
@@ -156,7 +156,7 @@ export const WeighmentTicket: React.FC<WeighmentTicketProps> = ({
               y1="0"
               x2={bx}
               y2="14"
-              stroke="#64748B"
+              stroke="#6B6862"
               strokeWidth={i % 3 === 0 ? 1.8 : 0.9}
             />
           ))}

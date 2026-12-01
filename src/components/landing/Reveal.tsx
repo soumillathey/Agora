@@ -1,9 +1,13 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { cn } from "./ui";
 
-/** Fades + lifts its children in once they scroll into view. */
+/**
+ * The page has one orchestrated motion moment: the hero ink-in on load.
+ * `immediate` reveals stagger in on mount; everything else renders still,
+ * so scrolling the page doesn't trigger a fade on every section.
+ */
 export function Reveal({
   children,
   delay = 0,
@@ -13,39 +17,26 @@ export function Reveal({
   children: React.ReactNode;
   delay?: number;
   className?: string;
-  /** Animate on mount instead of waiting for the viewport (hero content). */
   immediate?: boolean;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [shown, setShown] = useState(false);
+  const [shown, setShown] = useState(!immediate);
 
   useEffect(() => {
-    if (immediate) {
-      const id = requestAnimationFrame(() => setShown(true));
-      return () => cancelAnimationFrame(id);
-    }
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setShown(true);
-          io.disconnect();
-        }
-      },
-      { rootMargin: "0px 0px -10% 0px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
+    if (!immediate) return;
+    const id = requestAnimationFrame(() => setShown(true));
+    return () => cancelAnimationFrame(id);
   }, [immediate]);
+
+  if (!immediate) return <div className={className}>{children}</div>;
 
   return (
     <div
-      ref={ref}
       style={{ transitionDelay: `${delay}s` }}
       className={cn(
-        "transition-all duration-700 ease-out motion-reduce:transition-none",
-        shown ? "translate-y-0 opacity-100 blur-0" : "translate-y-3 opacity-0 blur-[3px] motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:blur-0",
+        "transition-[opacity,transform,filter] duration-700 ease-out motion-reduce:transition-none",
+        shown
+          ? "translate-y-0 opacity-100 blur-0"
+          : "translate-y-2 opacity-0 blur-[4px] motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:blur-0",
         className,
       )}
     >

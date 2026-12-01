@@ -11,6 +11,8 @@ import {
   FileCheck2,
   CloudUpload,
   UserCheck,
+  Pause,
+  Play,
 } from "lucide-react";
 
 export const WeighbridgeAnimation: React.FC = () => {
@@ -18,6 +20,15 @@ export const WeighbridgeAnimation: React.FC = () => {
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
   const [displayedPlate, setDisplayedPlate] = useState<string>("");
   const [humanSafetyStatus, setHumanSafetyStatus] = useState<"scanning" | "detected" | "clear">("scanning");
+  const [isPaused, setIsPaused] = useState(false);
+
+  const togglePause = () => {
+    const tl = timelineRef.current;
+    if (!tl) return;
+    if (isPaused) tl.play();
+    else tl.pause();
+    setIsPaused(!isPaused);
+  };
 
   // Record #89 from the site export: empty in (tare) → loaded out (gross) → net
   const PLATE = "DL1LAV0581";
@@ -91,7 +102,7 @@ export const WeighbridgeAnimation: React.FC = () => {
         const signalGreen = fromRight ? "#exitSignalGreenLight" : "#entrySignalGreenLight";
         tl.to(signalGreen, { opacity: 0.15, duration: 0.15 }, b + 0.5);
         tl.to(signalRed, { opacity: 1, duration: 0.15 }, b + 0.5);
-        tl.to(".loadcell-glow-dot", { fill: "#10B981", duration: 0.35, stagger: 0.04 }, b + 0.6);
+        tl.to(".loadcell-glow-dot", { fill: "#5E7F4A", duration: 0.35, stagger: 0.04 }, b + 0.6);
       };
 
       /** Signal goes green and the truck drives off forward (right, or left when mirrored). */
@@ -138,7 +149,7 @@ export const WeighbridgeAnimation: React.FC = () => {
         tl.to("#anprSnapReticle", { opacity: 0.45, duration: 0.15, yoyo: true, repeat: 2 }, t + 1.0);
         tl.to(["#frontShutterFlash", "#rearShutterFlash"], { opacity: 0.9, duration: 0.1, ease: "power1.in" }, t + 1.25);
         tl.to(["#frontShutterFlash", "#rearShutterFlash"], { opacity: 0, duration: 0.2, ease: "power2.out" }, t + 1.35);
-        tl.to("#edgeHubActivityLed", { fill: "#10B981", duration: 0.1, repeat: 6, yoyo: true }, t + 1.4);
+        tl.to("#edgeHubActivityLed", { fill: "#5E7F4A", duration: 0.1, repeat: 6, yoyo: true }, t + 1.4);
         if (withThumbnails) {
           tl.set(".flying-thumbnail-frame", { opacity: 1, scale: 0.85 }, t + 1.4);
           const rear = facingLeft ? { x: 544, y: 316 } : { x: 244, y: 316 };
@@ -256,7 +267,7 @@ export const WeighbridgeAnimation: React.FC = () => {
       tl.to("#humanBoundingBox", { opacity: 0.55, duration: 0.2, yoyo: true, repeat: 3 }, 14.4);
       tl.to("#humanFigure", { x: 52, duration: 0.9 }, 15.2);
       tl.to("#humanBoundingBox", { opacity: 0, scale: 0.9, duration: 0.3 }, 15.9);
-      tl.to("#perimeterRadarGrid", { stroke: "#10B981", duration: 0.35 }, 16.0);
+      tl.to("#perimeterRadarGrid", { stroke: "#5E7F4A", duration: 0.35 }, 16.0);
       tl.call(() => setHumanSafetyStatus("clear"), [], 16.1);
       tl.to("#safetyClearBadge", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.8)" }, 16.15);
       tl.to(["#perimeterRadarGrid", "#safetyClearBadge", "#humanFigure"], { opacity: 0, duration: 0.4 }, 16.8);
@@ -289,22 +300,22 @@ export const WeighbridgeAnimation: React.FC = () => {
   return (
     <div
       ref={containerRef}
-      className="relative w-full rounded-[16px] border border-[#d9e3cf] bg-[#eaefe4] overflow-hidden p-4 sm:p-6"
+      className="relative w-full rounded-[16px] border border-[#D9D5CA] bg-[#E5E2D8] overflow-hidden p-4 sm:p-6"
     >
       {/* ============================================================== */}
       {/* MAIN ARCHITECTURAL SKETCH STAGE (Ivory Canvas)                 */}
       {/* ============================================================== */}
-      <div className="relative w-full aspect-[16/8] min-h-[380px] sm:min-h-[440px] bg-[#f6f8f3] rounded-[12px] border border-[#c3d0b8] overflow-hidden select-none flex items-center justify-center">
+      <div className="relative w-full aspect-[16/8] min-h-[380px] sm:min-h-[440px] bg-[#F5F3EC] rounded-[12px] border border-[#CBC6B9] overflow-hidden select-none flex items-center justify-center">
         {/* Subtle Architectural Paper Dot Grid */}
         <div className="absolute inset-0 architectural-dot-grid opacity-70 pointer-events-none" />
 
         {/* Top Viewport Dual Camera Indicator */}
         <div className="absolute top-3 left-3 z-10 hidden sm:flex items-center gap-2">
-          <span className="text-[10px] font-mono font-bold text-[#1f2e25] px-2.5 py-1 rounded-[6px] border border-[#c3d0b8] bg-[#f6f8f3] flex items-center gap-1.5">
-            <Camera className="w-3 h-3 text-[#1f2e25]" aria-hidden="true" />
+          <span className="text-[10px] font-mono font-bold text-[#1E1D1B] px-2.5 py-1 rounded-[6px] border border-[#CBC6B9] bg-[#F5F3EC] flex items-center gap-1.5">
+            <Camera className="w-3 h-3 text-[#1E1D1B]" aria-hidden="true" />
             <span>DUAL CAMERAS // FRONT & REAR</span>
           </span>
-          <span className="text-[10px] font-mono text-[#10b981] font-semibold px-2 py-0.5 rounded-[4px] bg-[#f6f8f3] border border-[#c3d0b8]">
+          <span className="text-[10px] font-mono text-[#5E7F4A] font-semibold px-2 py-0.5 rounded-[4px] bg-[#F5F3EC] border border-[#CBC6B9]">
             60 FPS LIVE
           </span>
         </div>
@@ -312,13 +323,13 @@ export const WeighbridgeAnimation: React.FC = () => {
         {/* Safety Zone Status Pill (Top Right) */}
         <div className="absolute top-3 right-3 z-10">
           {humanSafetyStatus === "detected" ? (
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-[#f6f8f3] border border-[#6f9152] text-[#6f9152] text-[10px] font-mono font-bold animate-pulse">
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-[#F5F3EC] border border-[#6f9152] text-[#6f9152] text-[10px] font-mono font-bold animate-pulse">
               <AlertTriangle className="w-3 h-3 text-[#6f9152]" aria-hidden="true" />
               <span>PERIMETER ALERT: HUMAN DETECTED</span>
             </div>
           ) : (
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-[#f6f8f3] border border-[#c3d0b8] text-[#1f2e25] text-[10px] font-mono font-medium">
-              <UserCheck className="w-3 h-3 text-[#10b981]" aria-hidden="true" />
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-[#F5F3EC] border border-[#CBC6B9] text-[#1E1D1B] text-[10px] font-mono font-medium">
+              <UserCheck className="w-3 h-3 text-[#5E7F4A]" aria-hidden="true" />
               <span>PERIMETER CLEAR · 0 HUMANS</span>
             </div>
           )}
@@ -330,29 +341,29 @@ export const WeighbridgeAnimation: React.FC = () => {
         {/* ============================================================ */}
         <div
           id="officialExportSlip"
-          className="absolute top-4 sm:top-5 inset-x-0 mx-auto z-20 w-[92%] max-w-[440px] p-3.5 sm:p-4 rounded-[12px] bg-[#f6f8f3]/98 border border-[#1f2e25]/20 pointer-events-none transition-all overflow-hidden"
+          className="absolute top-4 sm:top-5 inset-x-0 mx-auto z-20 w-[92%] max-w-[440px] p-3.5 sm:p-4 rounded-[12px] bg-[#F5F3EC]/98 border border-[#1E1D1B]/20 pointer-events-none overflow-hidden"
         >
           {/* Subtle Sync Checkmark Scan Sweep Effect */}
           <div
             id="slipSyncSweep"
-            className="absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-transparent via-[#c9dcb4]/40 to-transparent pointer-events-none"
+            className="absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-transparent via-[#D6DCC0]/40 to-transparent pointer-events-none"
           />
 
           {/* Slip Header */}
-          <div className="flex items-center justify-between pb-2 mb-2 border-b border-[#d9e3cf] text-xs font-mono">
+          <div className="flex items-center justify-between pb-2 mb-2 border-b border-[#D9D5CA] text-xs font-mono">
             <div className="flex items-center gap-2">
-              <span className="font-bold tracking-tight text-[#1f2e25] font-sans">
+              <span className="font-bold tracking-tight text-[#1E1D1B] font-sans">
                 MESTO
               </span>
-              <span className="px-2 py-0.5 rounded-[4px] bg-[#eaefe4] border border-[#c3d0b8] text-[10px] font-bold text-[#1f2e25]">
+              <span className="px-2 py-0.5 rounded-[4px] bg-[#E5E2D8] border border-[#CBC6B9] text-[10px] font-bold text-[#1E1D1B]">
                 OFFICIAL SYSTEM EXPORT
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-medium text-[#55645a]">Record #89</span>
+              <span className="text-[11px] font-medium text-[#6B6862]">Record #89</span>
               <div
                 id="slipSyncedBadge"
-                className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-[#1f2e25] text-[#f6f8f3] text-[10px] font-bold"
+                className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-[#1E1D1B] text-[#F5F3EC] text-[10px] font-bold"
               >
                 <CloudUpload className="w-2.5 h-2.5" aria-hidden="true" />
                 <span>Synced to Cloud ✓</span>
@@ -364,23 +375,23 @@ export const WeighbridgeAnimation: React.FC = () => {
           <div className="grid grid-cols-4 gap-2.5 items-center py-0.5">
             {/* 1. Vehicle Plate */}
             <div className="flex flex-col min-w-0">
-              <span className="text-[9px] font-mono text-[#55645a] uppercase tracking-wider flex items-center gap-0.5">
-                <Eye className="w-2.5 h-2.5 text-[#55645a] shrink-0" aria-hidden="true" />
+              <span className="text-[9px] font-mono text-[#6B6862] uppercase tracking-wider flex items-center gap-0.5">
+                <Eye className="w-2.5 h-2.5 text-[#6B6862] shrink-0" aria-hidden="true" />
                 Vehicle
               </span>
-              <span className="text-xs sm:text-sm font-mono font-bold text-[#1f2e25] tracking-wider truncate">
-                {displayedPlate || "Scanning..."}
+              <span translate="no" className="text-xs sm:text-sm font-mono font-bold text-[#1E1D1B] tracking-wider truncate">
+                {displayedPlate || "Scanning…"}
               </span>
             </div>
 
             {/* 2. Gross Weight */}
             <div className="flex flex-col min-w-0">
-              <span className="text-[9px] font-mono text-[#55645a] uppercase tracking-wider">
+              <span className="text-[9px] font-mono text-[#6B6862] uppercase tracking-wider">
                 Gross
               </span>
               <span
                 id="grossWeightVal"
-                className="text-xs sm:text-sm font-mono font-bold text-[#34443a] truncate tabular-nums"
+                className="text-xs sm:text-sm font-mono font-bold text-[#3A3834] truncate tabular-nums"
               >
                 —
               </span>
@@ -388,12 +399,12 @@ export const WeighbridgeAnimation: React.FC = () => {
 
             {/* 3. Tare Weight */}
             <div className="flex flex-col min-w-0">
-              <span className="text-[9px] font-mono text-[#55645a] uppercase tracking-wider">
+              <span className="text-[9px] font-mono text-[#6B6862] uppercase tracking-wider">
                 Tare
               </span>
               <span
                 id="tareWeightVal"
-                className="text-xs sm:text-sm font-mono font-bold text-[#55645a] truncate tabular-nums"
+                className="text-xs sm:text-sm font-mono font-bold text-[#6B6862] truncate tabular-nums"
               >
                 —
               </span>
@@ -401,12 +412,12 @@ export const WeighbridgeAnimation: React.FC = () => {
 
             {/* 4. Net Weight */}
             <div className="flex flex-col items-end justify-center min-w-0">
-              <span className="text-[9px] font-mono text-[#1f2e25] uppercase tracking-wider font-bold">
+              <span className="text-[9px] font-mono text-[#1E1D1B] uppercase tracking-wider font-bold">
                 Net Weight
               </span>
               <span
                 id="netWeightVal"
-                className="text-xs sm:text-sm font-mono font-black text-[#1f2e25] bg-[#eaefe4] px-2 py-0.5 rounded-[4px] border border-[#c3d0b8] tabular-nums"
+                className="text-xs sm:text-sm font-mono font-black text-[#1E1D1B] bg-[#E5E2D8] px-2 py-0.5 rounded-[4px] border border-[#CBC6B9] tabular-nums"
               >
                 —
               </span>
@@ -416,12 +427,12 @@ export const WeighbridgeAnimation: React.FC = () => {
           {/* Attached Scans Strip: 5 images attached */}
           <div
             id="slipAttachmentStrip"
-            className="mt-2.5 pt-2 border-t border-[#d9e3cf] flex items-center justify-between text-[10px] font-mono text-[#55645a]"
+            className="mt-2.5 pt-2 border-t border-[#D9D5CA] flex items-center justify-between text-[10px] font-mono text-[#6B6862]"
           >
             <div className="flex items-center gap-1.5">
-              <FileCheck2 className="w-3 h-3 text-[#1f2e25]" aria-hidden="true" />
-              <span className="font-semibold text-[#1f2e25]">5 images attached:</span>
-              <span className="text-[#7c8a7f] hidden sm:inline">(Front·Rear·Cab·Axle·Doc)</span>
+              <FileCheck2 className="w-3 h-3 text-[#1E1D1B]" aria-hidden="true" />
+              <span className="font-semibold text-[#1E1D1B]">5 images attached:</span>
+              <span className="text-[#8A867E] hidden sm:inline">(Front·Rear·Cab·Axle·Doc)</span>
             </div>
 
             {/* 5 Miniature thumbnail previews */}
@@ -436,7 +447,7 @@ export const WeighbridgeAnimation: React.FC = () => {
                 <div
                   key={idx}
                   title={th.title}
-                  className="w-4.5 h-4 rounded-[3px] bg-[#f6f8f3] border border-[#c3d0b8] flex items-center justify-center text-[7.5px] font-bold text-[#1f2e25]"
+                  className="w-4.5 h-4 rounded-[3px] bg-[#F5F3EC] border border-[#CBC6B9] flex items-center justify-center text-[7.5px] font-bold text-[#1E1D1B]"
                 >
                   {th.label}
                 </div>
@@ -452,6 +463,8 @@ export const WeighbridgeAnimation: React.FC = () => {
           viewBox="0 0 920 400"
           className="w-full h-full object-contain"
           preserveAspectRatio="xMidYMid meet"
+          role="img"
+          aria-label="Animated weighbridge: an empty truck drives on from the left and its tare weight is recorded, leaves to be loaded, returns loaded from the right for its gross weight, and the net weight is calculated before it drives off."
         >
           <defs>
             {/* Hand-Drawn Sketch Jitter Filter */}
@@ -463,9 +476,9 @@ export const WeighbridgeAnimation: React.FC = () => {
             {/* Translucent Soft-Gradient Laser Cone */}
             <linearGradient id="anprSketchLight" x1="0%" y1="0%" x2="0%" y2="100%">
               <stop offset="0%" stopColor="#0284C7" stopOpacity="0.5" />
-              <stop offset="35%" stopColor="#10B981" stopOpacity="0.3" />
-              <stop offset="85%" stopColor="#10B981" stopOpacity="0.1" />
-              <stop offset="100%" stopColor="#10B981" stopOpacity="0.0" />
+              <stop offset="35%" stopColor="#5E7F4A" stopOpacity="0.3" />
+              <stop offset="85%" stopColor="#5E7F4A" stopOpacity="0.1" />
+              <stop offset="100%" stopColor="#5E7F4A" stopOpacity="0.0" />
             </linearGradient>
 
             {/* Camera Shutter Flash Gradient */}
@@ -571,7 +584,7 @@ export const WeighbridgeAnimation: React.FC = () => {
                     width="3"
                     height="8"
                     rx="1"
-                    fill="#10B981"
+                    fill="#5E7F4A"
                     className="lc-pulse-bar"
                   />
                 </g>
@@ -659,7 +672,7 @@ export const WeighbridgeAnimation: React.FC = () => {
             <g transform="translate(126, 292)">
               <rect x="0" y="0" width="46" height="30" rx="3" fill="#FFFFFF" stroke="#18181B" strokeWidth="2.2" />
               <rect x="3" y="3" width="40" height="9" rx="1.5" fill="#F4F4F5" />
-              <text x="6" y="9.5" fill="#10B981" fontSize="4.5" fontWeight="bold" fontFamily="monospace">
+              <text x="6" y="9.5" fill="#5E7F4A" fontSize="4.5" fontWeight="bold" fontFamily="monospace">
                 RPi-4B HUB
               </text>
               <circle id="edgeHubActivityLed" cx="10" cy="20" r="2.2" fill="#A1A1AA" />
@@ -674,16 +687,16 @@ export const WeighbridgeAnimation: React.FC = () => {
             <g transform="translate(118, 275)">
               <rect x="0" y="0" width="4" height="78" fill="#18181B" />
               <rect x="-6" y="0" width="16" height="32" rx="3" fill="#FFFFFF" stroke="#18181B" strokeWidth="2" />
-              <circle id="entrySignalRedLight" cx="2" cy="8" r="4.2" fill="#EF4444" opacity="0.15" />
-              <circle id="entrySignalGreenLight" cx="2" cy="23" r="4.2" fill="#10B981" opacity="1" />
+              <circle id="entrySignalRedLight" cx="2" cy="8" r="4.2" fill="#B33A2B" opacity="0.15" />
+              <circle id="entrySignalGreenLight" cx="2" cy="23" r="4.2" fill="#5E7F4A" opacity="1" />
             </g>
 
             {/* Exit Signal */}
             <g transform="translate(782, 275)">
               <rect x="0" y="0" width="4" height="78" fill="#18181B" />
               <rect x="-6" y="0" width="16" height="32" rx="3" fill="#FFFFFF" stroke="#18181B" strokeWidth="2" />
-              <circle id="exitSignalRedLight" cx="2" cy="8" r="4.2" fill="#EF4444" opacity="1" />
-              <circle id="exitSignalGreenLight" cx="2" cy="23" r="4.2" fill="#10B981" opacity="0.15" />
+              <circle id="exitSignalRedLight" cx="2" cy="8" r="4.2" fill="#B33A2B" opacity="1" />
+              <circle id="exitSignalGreenLight" cx="2" cy="23" r="4.2" fill="#5E7F4A" opacity="0.15" />
             </g>
           </g>
 
@@ -931,18 +944,18 @@ export const WeighbridgeAnimation: React.FC = () => {
                   height="54"
                   rx="2"
                   fill="rgba(239, 68, 68, 0.12)"
-                  stroke="#EF4444"
+                  stroke="#B33A2B"
                   strokeWidth="1.8"
                   strokeDasharray="4 2"
                 />
                 {/* Precise Corner Reticle Brackets */}
-                <path d="M-5 9 L-5 0 L4 0" fill="none" stroke="#EF4444" strokeWidth="2.4" strokeLinecap="round" />
-                <path d="M19 0 L28 0 L28 9" fill="none" stroke="#EF4444" strokeWidth="2.4" strokeLinecap="round" />
-                <path d="M-5 49 L-5 58 L4 58" fill="none" stroke="#EF4444" strokeWidth="2.4" strokeLinecap="round" />
-                <path d="M19 58 L28 58 L28 49" fill="none" stroke="#EF4444" strokeWidth="2.4" strokeLinecap="round" />
+                <path d="M-5 9 L-5 0 L4 0" fill="none" stroke="#B33A2B" strokeWidth="2.4" strokeLinecap="round" />
+                <path d="M19 0 L28 0 L28 9" fill="none" stroke="#B33A2B" strokeWidth="2.4" strokeLinecap="round" />
+                <path d="M-5 49 L-5 58 L4 58" fill="none" stroke="#B33A2B" strokeWidth="2.4" strokeLinecap="round" />
+                <path d="M19 58 L28 58 L28 49" fill="none" stroke="#B33A2B" strokeWidth="2.4" strokeLinecap="round" />
 
                 {/* Status Pill Badge Above Person */}
-                <rect x="-18" y="-13" width="60" height="9" rx="2.5" fill="#EF4444" />
+                <rect x="-18" y="-13" width="60" height="9" rx="2.5" fill="#B33A2B" />
                 <text x="12" y="-7.2" fill="#FFFFFF" fontSize="4" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
                   HUMAN DETECTED • HOLD
                 </text>
@@ -953,7 +966,7 @@ export const WeighbridgeAnimation: React.FC = () => {
 
               {/* Green Zone Clear Badge */}
               <g id="safetyClearBadge" opacity="0" transform="translate(12, -4)">
-                <rect x="-26" y="0" width="52" height="9" rx="2.5" fill="#10B981" />
+                <rect x="-26" y="0" width="52" height="9" rx="2.5" fill="#5E7F4A" />
                 <text x="0" y="5.8" fill="#FFFFFF" fontSize="3.8" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
                   ZONE CLEAR • 0 HUMANS ✓
                 </text>
@@ -974,9 +987,9 @@ export const WeighbridgeAnimation: React.FC = () => {
 
             {/* Rear Photo Frame */}
             <g id="thumbRear" className="flying-thumbnail-frame" opacity="0">
-              <rect x="-8" y="-6" width="16" height="12" rx="1.5" fill="#FFFFFF" stroke="#10B981" strokeWidth="1.5" />
+              <rect x="-8" y="-6" width="16" height="12" rx="1.5" fill="#FFFFFF" stroke="#5E7F4A" strokeWidth="1.5" />
               <rect x="-6" y="-4" width="12" height="8" fill="#DCFCE7" />
-              <circle cx="0" cy="0" r="2" fill="#10B981" />
+              <circle cx="0" cy="0" r="2" fill="#5E7F4A" />
             </g>
 
             {/* Cabin Photo Frame */}
@@ -1000,7 +1013,7 @@ export const WeighbridgeAnimation: React.FC = () => {
         {/* Shown while the empty truck is away being loaded */}
         <div
           id="loadingBadge"
-          className="absolute inset-x-0 top-1/2 z-20 mx-auto w-fit -mt-5 flex items-center gap-2 px-4 py-2 rounded-[10px] bg-[#f6f8f3] border border-[#c3d0b8] text-xs font-mono text-[#1f2e25] pointer-events-none opacity-0"
+          className="absolute inset-x-0 top-1/2 z-20 mx-auto w-fit -mt-5 flex items-center gap-2 px-4 py-2 rounded-[10px] bg-[#F5F3EC] border border-[#CBC6B9] text-xs font-mono text-[#1E1D1B] pointer-events-none opacity-0"
         >
           <span className="relative flex h-2 w-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#F59E0B] opacity-75" />
@@ -1010,6 +1023,17 @@ export const WeighbridgeAnimation: React.FC = () => {
             Loading at bay · returning for <strong>gross weight</strong>
           </span>
         </div>
+
+        {/* Pause / play for the looping animation */}
+        <button
+          type="button"
+          onClick={togglePause}
+          aria-label={isPaused ? "Play animation" : "Pause animation"}
+          aria-pressed={isPaused}
+          className="absolute bottom-3 right-3 z-30 inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-[#CBC6B9] bg-[#F5F3EC] text-[#1E1D1B] transition-colors hover:bg-[#DEDAD0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A6741]"
+        >
+          {isPaused ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}
+        </button>
 
       </div>
 

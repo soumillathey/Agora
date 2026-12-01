@@ -16,12 +16,12 @@ export const AnprScanner: React.FC<AnprScannerProps> = ({
       {/* Mast base at x = 790, column at x = 800, arm at y = 110       */}
       {/* ============================================================== */}
       {/* Concrete Foundation Footing */}
-      <rect x="780" y="465" width="40" height="15" rx="2" fill="#E2E8F0" stroke="#CBD5E1" strokeWidth="1.2" />
+      <rect x="780" y="465" width="40" height="15" rx="2" fill="#DDD9CE" stroke="#CBD5E1" strokeWidth="1.2" />
       <circle cx="790" cy="472" r="2" fill="#94A3B8" />
       <circle cx="810" cy="472" r="2" fill="#94A3B8" />
 
       {/* Main Vertical Structural Steel Mast */}
-      <rect x="792" y="100" width="16" height="365" fill="#334155" stroke="#1E293B" strokeWidth="1.2" />
+      <rect x="792" y="100" width="16" height="365" fill="#3A3834" stroke="#1E293B" strokeWidth="1.2" />
       <line x1="796" y1="100" x2="796" y2="465" stroke="#1E293B" strokeWidth="2" />
       <line x1="804" y1="100" x2="804" y2="465" stroke="#1E293B" strokeWidth="2" />
 
@@ -37,10 +37,10 @@ export const AnprScanner: React.FC<AnprScannerProps> = ({
       <path
         d="M792 115 L675 125 L675 133 L792 127 Z"
         fill="#475569"
-        stroke="#334155"
+        stroke="#3A3834"
         strokeWidth="1.2"
       />
-      <line x1="792" y1="150" x2="700" y2="132" stroke="#334155" strokeWidth="2.5" />
+      <line x1="792" y1="150" x2="700" y2="132" stroke="#3A3834" strokeWidth="2.5" />
 
       {/* Overhead Inspection Floodlight */}
       <g id="gantryFloodlight" transform="translate(720, 122)">
@@ -69,7 +69,7 @@ export const AnprScanner: React.FC<AnprScannerProps> = ({
           width="28"
           height="14"
           rx="2"
-          fill="#F8FAFC"
+          fill="#F0EDE5"
           stroke="#CBD5E1"
           strokeWidth="1.2"
           transform="rotate(28 16 11)"
@@ -83,7 +83,7 @@ export const AnprScanner: React.FC<AnprScannerProps> = ({
           height="12"
           rx="1"
           fill="#0F172A"
-          stroke="#334155"
+          stroke="#3A3834"
           strokeWidth="1"
           transform="rotate(28 16 11)"
         />
@@ -92,7 +92,7 @@ export const AnprScanner: React.FC<AnprScannerProps> = ({
         <circle cx="1" cy="11.5" r="1.2" fill="#00C853" />
 
         {/* Status LEDs */}
-        <circle cx="20" cy="7" r="1.2" fill="#10B981" />
+        <circle cx="20" cy="7" r="1.2" fill="#5E7F4A" />
         <circle id="anprTriggerLed" cx="25" cy="8" r="1.5" fill="#00C853" className="camera-trigger-led" />
       </g>
 
@@ -175,12 +175,12 @@ export const AnprScanner: React.FC<AnprScannerProps> = ({
             height="74"
             rx="8"
             fill="#FFFFFF"
-            stroke="#E2E8F0"
+            stroke="#DDD9CE"
             strokeWidth="1.2"
           />
 
-          <rect x="0" y="0" width="195" height="20" rx="8" fill="#F8FAFC" />
-          <line x1="0" y1="20" x2="195" y2="20" stroke="#E2E8F0" strokeWidth="1" />
+          <rect x="0" y="0" width="195" height="20" rx="8" fill="#F0EDE5" />
+          <line x1="0" y1="20" x2="195" y2="20" stroke="#DDD9CE" strokeWidth="1" />
           <circle cx="10" cy="10" r="3" fill="#00C853" />
           <text x="18" y="13.5" fill="#0F172A" fontSize="7.8" fontWeight="800" letterSpacing="0.8" fontFamily="sans-serif">
             ANPR OPTICAL VISION
@@ -191,7 +191,7 @@ export const AnprScanner: React.FC<AnprScannerProps> = ({
           </text>
 
           <g transform="translate(10, 25)">
-            <rect x="0" y="0" width="114" height="23" rx="3" fill="#0F172A" stroke="#334155" strokeWidth="1" />
+            <rect x="0" y="0" width="114" height="23" rx="3" fill="#0F172A" stroke="#3A3834" strokeWidth="1" />
             <rect x="1" y="1" width="112" height="21" rx="2" fill="#FFFFFF" />
 
             <rect x="1" y="1" width="15" height="21" rx="2" fill="#1E3A8A" />
@@ -206,18 +206,18 @@ export const AnprScanner: React.FC<AnprScannerProps> = ({
           </g>
 
           <g transform="translate(132, 26)">
-            <text fill="#64748B" fontSize="5.5" fontFamily="sans-serif">
+            <text fill="#6B6862" fontSize="5.5" fontFamily="sans-serif">
               VEHICLE TYPE:
             </text>
             <text y="9" fill="#0F172A" fontSize="7" fontWeight="bold" fontFamily="sans-serif">
               10W TIPPER
             </text>
-            <text y="17" fill="#64748B" fontSize="5.2" fontFamily="monospace">
+            <text y="17" fill="#6B6862" fontSize="5.2" fontFamily="monospace">
               AXLE: TANDEM 3
             </text>
           </g>
 
-          <rect x="0" y="54" width="195" height="20" rx="0" fill="#F8FAFC" />
+          <rect x="0" y="54" width="195" height="20" rx="0" fill="#F0EDE5" />
           <circle cx="10" cy="64" r="2.2" fill="#00C853" />
           <text x="17" y="67" fill="#047857" fontSize="6.5" fontWeight="bold" letterSpacing="0.6" fontFamily="monospace">
             STATUS: VEHICLE DETECTED & VERIFIED

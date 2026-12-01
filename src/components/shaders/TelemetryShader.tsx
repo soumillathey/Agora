@@ -74,14 +74,14 @@ void main() {
   // Depth fade
   float depthFade = smoothstep(12.0, 1.2, p.y) * smoothstep(0.05, 0.4, z);
 
-  // Color palette: Anthropic restrained accents (Cactus #c9dcb4, Sky #6A9BCC, Clay #6f9152 over #000000)
+  // Color palette: Anthropic restrained accents (Cactus #D6DCC0, Sky #6A9BCC, Clay #6f9152 over #000000)
   vec3 bgCol = vec3(0.015, 0.015, 0.018); // Deep graphite
   vec3 gridCol = vec3(0.24, 0.24, 0.26); // Subtle metallic line
   
   // Dynamic chromatic resonance when elevation peaks
   vec3 peakCol = mix(
     vec3(0.42, 0.61, 0.80), // Sky #6A9BCC
-    vec3(0.74, 0.82, 0.79), // Cactus #c9dcb4
+    vec3(0.74, 0.82, 0.79), // Cactus #D6DCC0
     smoothstep(-0.2, 0.4, elevation)
   );
 
@@ -248,31 +248,31 @@ export const TelemetryShader: React.FC = () => {
   }, [frequency, speed]);
 
   return (
-    <div className="relative w-full rounded-[16px] border border-[#34443a] bg-[#000000] overflow-hidden select-none">
+    <div className="relative w-full rounded-[16px] border border-[#3A3834] bg-[#000000] overflow-hidden select-none">
       {/* Shader Top Control Bar */}
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b border-[#34443a] bg-[#1f2e25]/90 backdrop-blur-md text-xs font-mono">
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b border-[#3A3834] bg-[#1E1D1B]/90 backdrop-blur-md text-xs font-mono">
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 px-2.5 py-1 rounded-[4px] bg-[#000000] border border-[#34443a]">
-            <Activity className="w-3.5 h-3.5 text-[#c9dcb4]" aria-hidden="true" />
-            <span className="text-[#f6f8f3] font-bold tracking-wider">
+          <div className="flex items-center gap-2 px-2.5 py-1 rounded-[4px] bg-[#000000] border border-[#3A3834]">
+            <Activity className="w-3.5 h-3.5 text-[#D6DCC0]" aria-hidden="true" />
+            <span className="text-[#F5F3EC] font-bold tracking-wider">
               HARDWARE SHADER // 60 FPS GLSL
             </span>
           </div>
-          <span className="text-[#7c8a7f] hidden sm:inline">
+          <span className="text-[#8A867E] hidden sm:inline">
             Load Cell Dynamic Strain &amp; Vibration Decomposition
           </span>
         </div>
 
         {/* Live Controls */}
-        <div className="flex items-center gap-4 text-[#a9b5a8]">
+        <div className="flex items-center gap-4 text-[#A9A49A]">
           <div className="flex items-center gap-2">
-            <span className="text-[11px] text-[#7c8a7f]">MODE:</span>
-            <span className="text-[11px] font-bold text-[#f6f8f3] bg-[#000000] px-2 py-0.5 rounded-[4px] border border-[#34443a]">
+            <span className="text-[11px] text-[#8A867E]">MODE:</span>
+            <span className="text-[11px] font-bold text-[#F5F3EC] bg-[#000000] px-2 py-0.5 rounded-[4px] border border-[#3A3834]">
               {activeHarmonic}
             </span>
           </div>
           <div className="hidden md:flex items-center gap-2">
-            <label htmlFor="freq-slider" className="text-[11px] text-[#7c8a7f]">
+            <label htmlFor="freq-slider" className="text-[11px] text-[#8A867E]">
               DAMPING:
             </label>
             <input
@@ -283,7 +283,7 @@ export const TelemetryShader: React.FC = () => {
               step="0.1"
               value={frequency}
               onChange={(e) => setFrequency(parseFloat(e.target.value))}
-              className="w-20 accent-[#c9dcb4] cursor-pointer"
+              className="w-20 accent-[#D6DCC0] cursor-pointer"
               aria-label="Adjust resonance frequency"
             />
           </div>
@@ -297,9 +297,9 @@ export const TelemetryShader: React.FC = () => {
               );
             }}
             aria-label="Toggle harmonic filter preset"
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-[#000000] hover:bg-[#34443a] text-[#f6f8f3] border border-[#34443a] transition-colors cursor-pointer text-[11px]"
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-[#000000] hover:bg-[#3A3834] text-[#F5F3EC] border border-[#3A3834] transition-colors cursor-pointer text-[11px]"
           >
-            <RefreshCw className="w-3 h-3 text-[#c9dcb4]" aria-hidden="true" />
+            <RefreshCw className="w-3 h-3 text-[#D6DCC0]" aria-hidden="true" />
             <span>Cycle Filter</span>
           </button>
         </div>
@@ -314,30 +314,30 @@ export const TelemetryShader: React.FC = () => {
         />
 
         {!isSupported && (
-          <div className="relative z-10 text-center p-6 text-[#a9b5a8] font-mono text-xs">
+          <div className="relative z-10 text-center p-6 text-[#A9A49A] font-mono text-xs">
             WebGL acceleration unavailable on this device. Fallback static telemetry active.
           </div>
         )}
 
         {/* Ethereal Floating Telemetry Overlay (Editorial typography on top of shader) */}
         <div className="absolute top-6 left-6 z-10 max-w-md pointer-events-none">
-          <div className="font-mono text-[11px] text-[#7c8a7f] uppercase tracking-wider mb-1 flex items-center gap-2">
+          <div className="font-mono text-[11px] text-[#8A867E] uppercase tracking-wider mb-1 flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-[#6a9bcc]" aria-hidden="true" />
             <span>Harmonic Resonance Map</span>
           </div>
-          <h3 className="font-sans font-bold text-lg sm:text-2xl text-[#f6f8f3] leading-tight">
+          <h3 className="font-sans font-bold text-lg sm:text-2xl text-[#F5F3EC] leading-tight">
             Sub-second signal conditioning at the edge.
           </h3>
-          <p className="mt-2 font-serif text-sm text-[#a9b5a8] leading-relaxed hidden sm:block">
+          <p className="mt-2 font-serif text-sm text-[#A9A49A] leading-relaxed hidden sm:block">
             Raw strain gauge micro-volt oscillations decomposed into static tare/gross vectors using local FPGA &amp; GPU tensor acceleration.
           </p>
         </div>
 
         {/* Live Coordinate Crosshairs (Bottom Right) */}
-        <div className="absolute bottom-4 right-5 z-10 pointer-events-none font-mono text-[10px] text-[#7c8a7f] flex items-center gap-4 bg-[#000000]/80 px-3 py-1.5 rounded-[4px] border border-[#34443a] backdrop-blur-sm">
+        <div className="absolute bottom-4 right-5 z-10 pointer-events-none font-mono text-[10px] text-[#8A867E] flex items-center gap-4 bg-[#000000]/80 px-3 py-1.5 rounded-[4px] border border-[#3A3834] backdrop-blur-sm">
           <span>SAMPLING: 2,400 Hz</span>
           <span>FILTER: 4th-Order Butterworth</span>
-          <span className="text-[#10b981]">JITTER: &lt; 0.02%</span>
+          <span className="text-[#5E7F4A]">JITTER: &lt; 0.02%</span>
         </div>
       </div>
     </div>

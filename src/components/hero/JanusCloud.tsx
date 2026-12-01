@@ -63,7 +63,7 @@ export const JanusCloud: React.FC = () => {
           cy="0"
           r="42"
           fill="none"
-          stroke="#E2E8F0"
+          stroke="#DDD9CE"
           strokeWidth="1.2"
           strokeDasharray="6 6"
         />
@@ -82,7 +82,7 @@ export const JanusCloud: React.FC = () => {
         <circle id="janusRipple1" cx="0" cy="0" r="24" fill="none" stroke="#00C853" strokeWidth="2" opacity="0" />
         <circle id="janusRipple2" cx="0" cy="0" r="24" fill="none" stroke="#00C853" strokeWidth="1.5" opacity="0" />
 
-        <circle cx="0" cy="0" r="25" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1.8" filter="url(#hudCardShadow)" />
+        <circle cx="0" cy="0" r="25" fill="#FFFFFF" stroke="#DDD9CE" strokeWidth="1.8" filter="url(#hudCardShadow)" />
 
         <path
           d="M-12 4 C-16 4, -17 -2, -13 -5 C-14 -11, -5 -15, -1 -11 C2 -16, 12 -15, 14 -8 C18 -7, 18 2, 13 4 Z"
@@ -112,13 +112,13 @@ export const JanusCloud: React.FC = () => {
             height="18"
             rx="4"
             fill="#FFFFFF"
-            stroke="#E2E8F0"
+            stroke="#DDD9CE"
             strokeWidth="1"
           />
           <text x="0" y="12" fill="#0F172A" fontSize="9" fontWeight="900" letterSpacing="2" textAnchor="middle" fontFamily="sans-serif">
             MESTO
           </text>
-          <text x="0" y="22" fill="#64748B" fontSize="5.5" fontWeight="bold" letterSpacing="1" textAnchor="middle" fontFamily="monospace">
+          <text x="0" y="22" fill="#6B6862" fontSize="5.5" fontWeight="bold" letterSpacing="1" textAnchor="middle" fontFamily="monospace">
             CLOUD ENGINE
           </text>
         </g>
@@ -166,7 +166,7 @@ export const JanusCloud: React.FC = () => {
           <text y="14" fill="#0F172A" fontSize="7.8" fontWeight="bold" fontFamily="sans-serif">
             RECORD SAVED // #GW-88419
           </text>
-          <text y="24" fill="#64748B" fontSize="6.2" fontFamily="monospace">
+          <text y="24" fill="#6B6862" fontSize="6.2" fontFamily="monospace">
             ERP DATABASE COMMITTED • ZERO LATENCY
           </text>
         </g>

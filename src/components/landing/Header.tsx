@@ -16,15 +16,15 @@ export function Header() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#f1f1f1] bg-white/85 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-[#DAD6CB] bg-[#ECE9E0]/85 backdrop-blur-md">
       <Container wide className="flex h-16 items-center justify-between">
         <a href="#top" aria-label="Mesto home" className="rounded-[6px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A6741]">
-          <MestoLogo className="h-6 w-auto" wordmarkClassName="text-xl text-[#1c241f]" />
+          <MestoLogo className="h-6 w-auto" wordmarkClassName="text-xl text-[#1E1D1B]" />
         </a>
 
         <nav aria-label="Primary" className="hidden items-center gap-7 md:flex">
           {LINKS.map((l) => (
-            <a key={l.href} href={l.href} className="text-sm font-medium text-[#4a524d] transition-colors hover:text-[#1c241f]">
+            <a key={l.href} href={l.href} className="text-sm font-medium text-[#4A4844] transition-colors hover:text-[#1E1D1B]">
               {l.label}
             </a>
           ))}
@@ -33,17 +33,17 @@ export function Header() {
         <div className="flex items-center gap-2">
           <div className="hidden sm:block">
             <ButtonLink href="#contact" variant="secondary">
-              Talk to sales
+              Talk to Sales
             </ButtonLink>
           </div>
-          <ButtonLink href="#contact">Book a demo</ButtonLink>
+          <ButtonLink href="#contact">Book a Demo</ButtonLink>
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? "Close menu" : "Open menu"}
-            className="ml-1 inline-flex h-10 w-10 items-center justify-center rounded-[10px] border border-[#ececec] text-[#1c241f] md:hidden"
+            className="ml-1 inline-flex h-10 w-10 items-center justify-center rounded-[10px] border border-[#DAD6CB] text-[#1E1D1B] md:hidden"
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -51,14 +51,14 @@ export function Header() {
       </Container>
 
       {open && (
-        <nav id="mobile-nav" aria-label="Mobile" className="border-t border-[#f1f1f1] bg-white md:hidden">
+        <nav id="mobile-nav" aria-label="Mobile" className="border-t border-[#DAD6CB] bg-[#ECE9E0] md:hidden">
           <Container className="flex flex-col py-2">
             {LINKS.map((l) => (
               <a
                 key={l.href}
                 href={l.href}
                 onClick={() => setOpen(false)}
-                className="py-3 text-[15px] font-medium text-[#1c241f]"
+                className="py-3 text-[15px] font-medium text-[#1E1D1B]"
               >
                 {l.label}
               </a>

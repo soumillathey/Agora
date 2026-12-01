@@ -7,13 +7,10 @@ import {
   CloudUpload,
   Cpu,
   KeyRound,
-  Plug,
-  Radio,
   ScanLine,
   ShieldCheck,
   Truck,
   WifiOff,
-  Wrench,
   XCircle,
   Zap,
 } from "lucide-react";
@@ -31,6 +28,7 @@ import {
   Section,
   SectionHeading,
   SectionSubtitle,
+  Kanji,
   cn,
 } from "./ui";
 
@@ -45,21 +43,16 @@ export function Hero() {
 
   return (
     <section id="top" aria-label="Introduction" className="relative overflow-hidden pt-10 pb-12 md:pt-16 md:pb-20">
-      {/* soft green glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -left-40 top-0 h-[520px] w-[900px] bg-[radial-gradient(closest-side,rgba(74,103,65,0.10),transparent)]"
-      />
       <div className="relative mx-auto grid w-full max-w-[1400px] grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12 lg:px-8">
         {/* Copy column */}
         <div className="text-center lg:text-left">
           <Reveal immediate className="mb-6 flex justify-center lg:justify-start">
             <a href="#proof" className="rounded-[8px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A6741]">
-              <Badge tone="green">New: 5-frame audit proof on every slip →</Badge>
+              <Badge tone="green">New: five photos on every slip</Badge>
             </a>
           </Reveal>
 
-          <h1 className="text-[38px] font-semibold leading-[1.08] tracking-tight text-[#1c241f] sm:text-6xl lg:text-[48px] xl:text-[58px]">
+          <h1 className="text-balance text-[38px] font-semibold leading-[1.08] tracking-tight text-[#1E1D1B] sm:text-6xl lg:text-[46px] xl:text-[54px]">
             <span className="block">
               {words.map((w, idx) => (
                 <React.Fragment key={w}>
@@ -75,7 +68,7 @@ export function Hero() {
                 <React.Fragment key={w}>
                   {idx > 0 && " "}
                   <Reveal immediate delay={0.08 * i++} className="inline-block">
-                    {w === "Verified" ? <em className="font-semibold text-[#4A6741]">{w}</em> : w}
+                    {w}
                   </Reveal>
                 </React.Fragment>
               ))}
@@ -83,7 +76,7 @@ export function Hero() {
           </h1>
 
           <Reveal immediate delay={0.55}>
-            <p className="mx-auto mt-6 max-w-[560px] text-lg leading-relaxed text-[#7a837d] text-pretty lg:mx-0">
+            <p className="mx-auto mt-6 max-w-[560px] text-lg leading-relaxed text-[#6B6862] text-pretty lg:mx-0">
               Mesto runs your weighbridge without an operator. Dual-angle ANPR reads the plate, load cells settle in under a
               second, and every slip lands in your ERP with photo proof.
             </p>
@@ -91,14 +84,14 @@ export function Hero() {
 
           <Reveal immediate delay={0.7} className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
             <ButtonLink href="#contact" size="lg">
-              Book a demo <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              Book a Demo <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </ButtonLink>
             <ButtonLink href="#how-it-works" size="lg" variant="secondary">
-              See how it works
+              See How It Works
             </ButtonLink>
           </Reveal>
 
-          <Reveal immediate delay={0.8} className="mt-4 flex items-center justify-center gap-2 text-sm text-[#9aa29d] lg:justify-start">
+          <Reveal immediate delay={0.8} className="mt-4 flex items-center justify-center gap-2 text-sm text-[#8A867E] lg:justify-start">
             <CheckCircle2 className="h-4 w-4 text-[#4A6741]" aria-hidden="true" />
             Retrofits existing load cells in 48 hours
           </Reveal>
@@ -106,7 +99,7 @@ export function Hero() {
 
         {/* Product stage */}
         <Reveal immediate delay={0.4} className="min-w-0">
-          <CardShell padding="sm" rounded="md" className="shadow-[0_20px_60px_-30px_rgba(28,36,31,0.25)]">
+          <CardShell padding="sm" rounded="md">
             <WeighbridgeAnimation />
           </CardShell>
         </Reveal>
@@ -169,7 +162,7 @@ function CompareCard({
   return (
     <CardShell rounded="md" className="h-full">
       <div className="mb-4 flex items-center justify-between px-2 pt-1">
-        <span className="text-[15px] font-semibold text-[#1c241f]">{title}</span>
+        <span className="text-[15px] font-semibold text-[#1E1D1B]">{title}</span>
         <Badge tone={after ? "green" : "red"} size="sm">
           {after ? "AUTOMATED" : "TODAY"}
         </Badge>
@@ -183,8 +176,8 @@ function CompareCard({
               <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#d4515b]" aria-hidden="true" />
             )}
             <div>
-              <p className="text-sm font-semibold text-[#1c241f]">{it.t}</p>
-              <p className="mt-0.5 text-sm text-[#8a928d]">{it.s}</p>
+              <p className="text-sm font-semibold text-[#1E1D1B]">{it.t}</p>
+              <p className="mt-0.5 text-sm text-[#8A867E]">{it.s}</p>
             </div>
           </Card>
         ))}
@@ -228,7 +221,7 @@ export function GetStarted() {
       <CardShell className="mt-10 grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-5">
         <Reveal className="h-full">
           <DisplayCard
-            eyebrow={<Badge tone="gray" size="sm" icon={<Wrench className="h-3 w-3" />}>STEP 1</Badge>}
+            eyebrow={<StepMark kanji="一" n={1} />}
             title="We survey and fit the hardware"
             description="Two ANPR cameras, a DIN-rail edge gateway and a boom barrier, wired to your current indicator."
             center
@@ -247,7 +240,7 @@ export function GetStarted() {
 
         <Reveal delay={0.15} className="h-full">
           <DisplayCard
-            eyebrow={<Badge tone="gray" size="sm" icon={<Plug className="h-3 w-3" />}>STEP 2</Badge>}
+            eyebrow={<StepMark kanji="二" n={2} />}
             title="Calibrate and connect your ERP"
             description="Legal-for-trade calibration, then we map slips to your POs, vendors and materials."
             center
@@ -265,14 +258,14 @@ export function GetStarted() {
 
         <Reveal delay={0.3} className="h-full">
           <DisplayCard
-            eyebrow={<Badge tone="gray" size="sm" icon={<Radio className="h-3 w-3" />}>STEP 3</Badge>}
+            eyebrow={<StepMark kanji="三" n={3} />}
             title="Trucks weigh themselves"
             description="Drivers roll on, the barrier lifts on a stable reading and the slip prints itself."
           >
             <div className="w-full px-6 pt-6">
-              <div className="rounded-t-[14px] border border-b-0 border-[#ececec] bg-white p-4 text-left shadow-[0_3px_13px_rgba(150,150,150,0.08)]">
+              <div className="rounded-t-[14px] border border-b-0 border-[#DAD6CB] bg-[#F5F3EC] p-4 text-left shadow-[0_3px_13px_rgba(150,150,150,0.08)]">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[#1c241f]">Slip #20481</span>
+                  <span className="text-xs font-semibold text-[#1E1D1B]">Slip #20481</span>
                   <Badge tone="green" size="sm">SYNCED</Badge>
                 </div>
                 <dl className="mt-3 grid grid-cols-3 gap-2 text-[11px]">
@@ -282,8 +275,8 @@ export function GetStarted() {
                     ["Net", "25,740"],
                   ].map(([k, v]) => (
                     <div key={k}>
-                      <dt className="text-[#9aa29d]">{k}</dt>
-                      <dd className="font-mono font-semibold tabular-nums text-[#1c241f]">{v} kg</dd>
+                      <dt className="text-[#8A867E]">{k}</dt>
+                      <dd className="font-mono font-semibold tabular-nums text-[#1E1D1B]">{v} kg</dd>
                     </div>
                   ))}
                 </dl>
@@ -320,8 +313,8 @@ export function Features() {
                 ["Slips queued", "amber", "1,284"],
                 ["Link restored", "green", "Synced"],
               ].map(([k, tone, v]) => (
-                <div key={k} className="flex items-center justify-between rounded-[12px] border border-[#ececec] bg-white px-3 py-2 text-xs">
-                  <span className="text-[#5f6863]">{k}</span>
+                <div key={k} className="flex items-center justify-between rounded-[12px] border border-[#DAD6CB] bg-[#F5F3EC] px-3 py-2 text-xs">
+                  <span className="text-[#5A5751]">{k}</span>
                   <Badge tone={tone as "red" | "amber" | "green"} size="sm">{v}</Badge>
                 </div>
               ))}
@@ -341,11 +334,11 @@ export function Features() {
                 <div
                   key={idx}
                   className={cn(
-                    "flex aspect-square items-center justify-center rounded-[8px] border bg-white",
-                    idx === 3 ? "border-[#f6d0d3] bg-[#fff5f5]" : "border-[#ececec]",
+                    "flex aspect-square items-center justify-center rounded-[8px] border bg-[#F5F3EC]",
+                    idx === 3 ? "border-[#f6d0d3] bg-[#fff5f5]" : "border-[#DAD6CB]",
                   )}
                 >
-                  <Camera className={cn("h-4 w-4", idx === 3 ? "text-[#d4515b]" : "text-[#9aa29d]")} aria-hidden="true" />
+                  <Camera className={cn("h-4 w-4", idx === 3 ? "text-[#d4515b]" : "text-[#8A867E]")} aria-hidden="true" />
                 </div>
               ))}
               <div className="col-span-5 mt-2 flex justify-center">
@@ -378,9 +371,24 @@ export function Features() {
   );
 }
 
+function StepMark({ kanji, n }: { kanji: string; n: number }) {
+  return (
+    <span className="flex items-center gap-2.5">
+      <span className="inline-flex h-10 w-10 items-center justify-center rounded-[6px] border-[1.5px] border-[#1E1D1B]/70">
+        <Kanji gloss={`Step ${n}`} className="text-[22px] leading-none text-[#1E1D1B]">
+          {kanji}
+        </Kanji>
+      </span>
+      <span className="text-xs font-semibold text-[#8A867E]" aria-hidden="true">
+        Step {n}
+      </span>
+    </span>
+  );
+}
+
 function IconChip({ icon: Icon }: { icon: React.ComponentType<{ className?: string }> }) {
   return (
-    <span className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-[#cfe6d4] bg-gradient-to-b from-[#f3faf4] to-[#e6f4e9]">
+    <span className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-[#1E1D1B]/15 bg-[#E4E0D5]">
       <Icon className="h-[18px] w-[18px] text-[#4A6741]" />
     </span>
   );
@@ -423,17 +431,17 @@ export function FAQ() {
       <SectionHeading>Frequently asked questions</SectionHeading>
       <div className="mx-auto mt-10 max-w-3xl text-left">
         {FAQS.map((f) => (
-          <details key={f.q} className="group border-b border-[#efefef] py-5 [&_summary::-webkit-details-marker]:hidden">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-[6px] text-[16px] font-semibold text-[#1c241f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A6741]">
+          <details key={f.q} className="group border-b border-[#DAD6CB] py-5 [&_summary::-webkit-details-marker]:hidden">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-[6px] text-[16px] font-semibold text-[#1E1D1B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A6741]">
               {f.q}
               <span
                 aria-hidden="true"
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#ececec] text-lg leading-none text-[#7a837d] transition-transform group-open:rotate-45"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#DAD6CB] text-lg leading-none text-[#6B6862] transition-transform group-open:rotate-45"
               >
                 +
               </span>
             </summary>
-            <p className="mt-3 pr-10 text-[15px] leading-relaxed text-[#7a837d]">{f.a}</p>
+            <p className="mt-3 pr-10 text-[15px] leading-relaxed text-[#6B6862]">{f.a}</p>
           </details>
         ))}
       </div>
@@ -449,28 +457,28 @@ export function Footer() {
   const cols = [
     { title: "Product", links: [["How it works", "#how-it-works"], ["Audit proof", "#proof"], ["Features", "#features"]] },
     { title: "Support", links: [["FAQ", "#faq"]] },
-    { title: "Company", links: [["Book a demo", "#contact"], ["Talk to sales", "#contact"]] },
+    { title: "Company", links: [["Book a Demo", "#contact"], ["Talk to Sales", "#contact"]] },
   ];
   return (
-    <footer className="border-t border-[#f1f1f1] bg-white">
+    <footer className="border-t border-[#1E1D1B]/10">
       <Container className="grid grid-cols-2 gap-10 py-14 md:grid-cols-5">
         <div className="col-span-2">
-          <MestoLogo className="h-6 w-auto" wordmarkClassName="text-xl text-[#1c241f]" />
-          <p className="mt-4 max-w-xs text-sm leading-relaxed text-[#7a837d]">
+          <MestoLogo className="h-6 w-auto" wordmarkClassName="text-xl text-[#1E1D1B]" />
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-[#6B6862]">
             Unmanned weighbridge automation. Edge computing, dual ANPR and cloud telemetry for industrial sites.
           </p>
-          <p className="mt-5 inline-flex items-center gap-2 text-xs text-[#9aa29d]">
+          <p className="mt-5 inline-flex items-center gap-2 text-xs text-[#8A867E]">
             <span className="h-2 w-2 rounded-full bg-[#4A6741]" aria-hidden="true" />
             All systems operational
           </p>
         </div>
         {cols.map((c) => (
           <div key={c.title}>
-            <h3 className="text-sm font-semibold text-[#1c241f]">{c.title}</h3>
+            <h3 className="text-sm font-semibold text-[#1E1D1B]">{c.title}</h3>
             <ul className="mt-4 space-y-3">
               {c.links.map(([label, href]) => (
                 <li key={label}>
-                  <a href={href} className="text-sm text-[#7a837d] transition-colors hover:text-[#1c241f]">
+                  <a href={href} className="text-sm text-[#6B6862] transition-colors hover:text-[#1E1D1B]">
                     {label}
                   </a>
                 </li>
@@ -479,7 +487,7 @@ export function Footer() {
           </div>
         ))}
       </Container>
-      <Container className="flex flex-col items-center justify-between gap-2 border-t border-[#f4f4f4] py-6 text-xs text-[#9aa29d] sm:flex-row">
+      <Container className="flex flex-col items-center justify-between gap-2 border-t border-[#DAD6CB] py-6 text-xs text-[#8A867E] sm:flex-row">
         <span>© 2026 Mesto Automations. All rights reserved.</span>
         <span>Unmanned weighbridge systems</span>
       </Container>
